@@ -1,3 +1,4 @@
+import { detectCountry } from "./country";
 import { z } from "zod";
 const text = (max = 120) =>
   z.string().trim().max(max, `Please use ${max} characters or fewer.`);
@@ -151,7 +152,7 @@ export const backupSchema = z.object({
 export type Saved = z.infer<typeof backupSchema>;
 export const fresh = (): Saved => ({
   version: 1,
-  pet: { ...emptyPet },
+  pet: { ...emptyPet, country: detectCountry()?.name || "" },
   photo: null,
   settings: { ...defaultSettings },
   checked: [],

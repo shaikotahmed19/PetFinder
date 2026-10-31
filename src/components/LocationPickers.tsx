@@ -1,3 +1,5 @@
+import "flag-icons/css/flag-icons.min.css";
+import { detectCountry } from "../features/country";
 import { useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
@@ -29,6 +31,8 @@ export default function LocationPickers({
   kind: "date" | "time" | "country";
 }) {
   const value = form.watch(kind);
+  const selectedCountry = countries.find((c) => c.name === value);
+  const [suggestion] = useState(() => detectCountry());
   const [open, setOpen] = useState(false);
   const pickerRef = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -152,7 +156,10 @@ export default function LocationPickers({
         <details
           ref={pickerRef}
           onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            if (
+              e.relatedTarget &&
+              !e.currentTarget.contains(e.relatedTarget as Node)
+            ) {
               e.currentTarget.open = false;
               setOpen(false);
             }
@@ -170,6 +177,11 @@ export default function LocationPickers({
           >
             {kind === "date" ? (
               <CalendarDays size={17} />
+            ) : selectedCountry ? (
+              <span
+                aria-hidden="true"
+                className={`fi fi-${selectedCountry.code.toLowerCase()} country-flag`}
+              />
             ) : (
               <Globe2 size={17} />
             )}
@@ -338,7 +350,10 @@ export default function LocationPickers({
                             close(e.currentTarget);
                           }}
                         >
-                          <span className="country-code">{c.code}</span>
+                          <span
+                            aria-hidden="true"
+                            className={`fi fi-${c.code.toLowerCase()} country-flag`}
+                          />
                           <span>{c.name}</span>
                           {value === c.name && <Check size={15} />}
                         </button>
@@ -360,6 +375,17 @@ export default function LocationPickers({
             </div>
           )}
         </details>
+      )}
+      {kind === "country" && suggestion && (
+        <p className="country-suggestion">
+          Device suggestion:{" "}
+          <button type="button" onClick={() => update(suggestion.name)}>
+            {suggestion.name}
+          </button>
+          <span>
+            Based on browser settings. Confirm where your pet was last seen.
+          </span>
+        </p>
       )}
       {error && (
         <small className="error" id={`${kind}-error`} role="alert">

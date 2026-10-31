@@ -1,3 +1,5 @@
+import CaptionBox from "./components/CaptionBox";
+import ThemeControl from "./components/ThemeControl";
 import LocationPickers from "./components/LocationPickers";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -241,6 +243,7 @@ export default function App() {
               Search checklist
             </button>
           </nav>
+          <ThemeControl />
           <span className="nav-note">
             <LockKeyhole size={13} /> Free. Private. No sign-up.
           </span>
@@ -648,7 +651,7 @@ export default function App() {
                     </div>
                     <label className="field">
                       Your social caption
-                      <textarea readOnly rows={7} value={caption(pet)} />
+                      <CaptionBox value={caption(pet)} />
                     </label>
                     <div className="social-buttons">
                       <button

@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
+    "countries-and-timezones": "^3.11.0",
+    "flag-icons": "^7.6.0",
     "idb": "^8.0.3",
     "jspdf": "^4.2.1",
     "lucide-react": "^0.468.0",

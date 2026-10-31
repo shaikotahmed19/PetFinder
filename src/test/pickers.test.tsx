@@ -34,3 +34,11 @@ it("dismisses the calendar when keyboard focus leaves it", () => {
   });
   expect(picker.open).toBe(false);
 });
+it("keeps the picker open when clicking non-focusable content or its scrollbar", () => {
+  const { container } = render(<Fixture />);
+  const picker = container.querySelector("details")!;
+  picker.open = true;
+  fireEvent.pointerDown(picker);
+  fireEvent.blur(picker, { relatedTarget: null });
+  expect(picker.open).toBe(true);
+});
