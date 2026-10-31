@@ -1,3 +1,4 @@
+import SharePanel from "./components/SharePanel";
 import CaptionBox from "./components/CaptionBox";
 import ThemeControl from "./components/ThemeControl";
 import LocationPickers from "./components/LocationPickers";
@@ -30,7 +31,7 @@ import {
 } from "./features/model";
 import { caption, checklist, toggleChecked } from "./features/content";
 import { loadDraft, saveDraft, deleteDraft } from "./lib/storage";
-import { processPhoto, download } from "./lib/image";
+import { processPhoto, download, validateRestoredPhoto } from "./lib/image";
 import {
   renderPoster,
   exportImage,
@@ -118,7 +119,7 @@ export default function App() {
       setBusy(false);
     }
   }
-  async function output(type: Output | "pdf" | "share") {
+  async function output(type: Output | "pdf") {
     await run(async () => {
       if (!(await form.trigger())) {
         setStatus("Please check the highlighted fields in your pet details.");
@@ -133,30 +134,10 @@ export default function App() {
         form.getValues(),
         state.photo,
         state.settings,
-        type === "pdf" ? "poster" : type === "share" ? "square" : type,
+        type === "pdf" ? "poster" : type,
       );
       if (type === "pdf") await exportPDF(canvas, state.settings.paper);
-      else if (type === "share") {
-        const blob = await new Promise<Blob>((r, j) =>
-          canvas.toBlob((b) =>
-            b ? r(b) : j(new Error("Image creation failed.")),
-          ),
-        );
-        const file = new File([blob], "missing-pet.png", { type: "image/png" });
-        if (navigator.canShare?.({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            text: caption(form.getValues()),
-            title: "Help bring my pet home",
-          });
-        } else {
-          download(blob, "missing-pet-social.png");
-          setStatus(
-            "Sharing is unavailable here. Image downloaded; copy the caption below.",
-          );
-          return;
-        }
-      } else await exportImage(canvas, `missing-pet-${type}.png`);
+      else await exportImage(canvas, `missing-pet-${type}.png`);
       setStatus("Your file is ready. Check your downloads.");
     });
   }
@@ -618,6 +599,15 @@ export default function App() {
                         Download PNG
                       </button>
                     </div>
+                    <SharePanel
+                      pet={pet}
+                      photo={state.photo}
+                      settings={state.settings}
+                      poster
+                      onInvalid={() => {
+                        void form.trigger();
+                      }}
+                    />
                     {generated && (
                       <p className="success">
                         <Check size={16} /> Your details are ready for export.
@@ -680,14 +670,15 @@ export default function App() {
                       >
                         Copy caption
                       </button>
-                      <button
-                        className="text-button"
-                        disabled={busy}
-                        onClick={() => void output("share")}
-                      >
-                        Share <ArrowUpRight size={16} />
-                      </button>
                     </div>
+                    <SharePanel
+                      pet={pet}
+                      photo={state.photo}
+                      settings={state.settings}
+                      onInvalid={() => {
+                        void form.trigger();
+                      }}
+                    />
                     {captionFallback && (
                       <p className="helper">
                         Clipboard access is unavailable. The caption above is
@@ -842,6 +833,7 @@ export default function App() {
                               "Backup is too large. Choose a PetFinder Kit backup under 9 MB.",
                             );
                           const next = parseBackup(await f.text());
+                          await validateRestoredPhoto(next.photo);
                           setState(next);
                           form.reset(next.pet);
                           setGenerated(false);

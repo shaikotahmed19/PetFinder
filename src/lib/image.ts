@@ -44,3 +44,26 @@ export function download(blob: Blob, name: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+
+export async function validateRestoredPhoto(photo: string | null) {
+  if (!photo) return;
+  const encoded = photo.split(",")[1];
+  let bytes: Uint8Array;
+  try {
+    const raw = atob(encoded);
+    bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+  } catch {
+    throw new Error(
+      "The backup contains an invalid photo. Your current draft has been kept.",
+    );
+  }
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff)
+    throw new Error(
+      "The backup photo is not a valid JPEG. Your current draft has been kept.",
+    );
+  const im = await loadImage(photo);
+  if (!im.width || !im.height || im.width > 1800 || im.height > 1800)
+    throw new Error(
+      "The backup photo exceeds the saved image limits. Your current draft has been kept.",
+    );
+}

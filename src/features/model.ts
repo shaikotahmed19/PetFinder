@@ -9,8 +9,18 @@ export const draftSchema = z.object({
   color: text(80),
   size: text(40),
   features: text(250),
-  date: text(10),
-  time: text(5),
+  date: text(10).refine(
+    (value) =>
+      !value ||
+      (/^\d{4}-\d{2}-\d{2}$/.test(value) &&
+        Number.isFinite(Date.parse(value)) &&
+        new Date(value).toISOString().slice(0, 10) === value),
+    "Choose a valid calendar date.",
+  ),
+  time: text(5).refine(
+    (value) => !value || /^([01]\d|2[0-3]):[0-5]\d$/.test(value),
+    "Choose a valid time.",
+  ),
   area: text(120),
   city: text(80),
   region: text(80),
@@ -160,7 +170,13 @@ export const fresh = (): Saved => ({
 });
 export function parseBackup(s: string): Saved {
   if (s.length > 9_000_000) throw new Error("Backup is too large.");
-  return backupSchema.parse(JSON.parse(s));
+  try {
+    return backupSchema.parse(JSON.parse(s));
+  } catch {
+    throw new Error(
+      "This backup is invalid or incompatible. Choose a JSON backup exported by PetFinder Kit.",
+    );
+  }
 }
 export const serializeBackup = (s: Saved) =>
   JSON.stringify(backupSchema.parse(s), null, 2);

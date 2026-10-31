@@ -2124,3 +2124,58 @@ textarea.caption-box {
   line-height: 1.8;
   padding: 15px;
 }
+.share-panel {
+  border-top: 1px solid #dce3d7;
+  margin-top: 18px;
+  padding-top: 18px;
+}
+.share-panel h3 {
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+.platform-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.platform-buttons button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  border: 1px solid #cdd8ca;
+  border-radius: 7px;
+  padding: 10px 12px;
+  background: #f4f6ef;
+  color: #315c49;
+  font-size: 11px;
+  font-weight: 600;
+}
+.platform-buttons button:hover {
+  background: #e5edde;
+}
+.platform-buttons button > span {
+  font-size: 18px;
+}
+.share-feedback {
+  background: #edf3e6;
+  border-radius: 7px;
+  padding: 12px;
+  font-size: 12px !important;
+  color: #345940;
+}
+[data-theme="dark"] .share-panel {
+  border-color: #3b453e;
+}
+[data-theme="dark"] .platform-buttons button {
+  background: #303a32;
+  border-color: #58655b;
+  color: #c7cec7;
+}
+[data-theme="dark"] .platform-buttons button:hover {
+  background: #38483c;
+}
+[data-theme="dark"] .share-feedback {
+  background: #303c32;
+  color: #c7cec7;
+}

@@ -119,3 +119,21 @@ describe("checklist and backup", () => {
     expect(() => parseBackup("{broken")).toThrow();
   });
 });
+it("rejects impossible calendar dates and invalid times in restored drafts", () => {
+  for (const pet of [
+    { date: "2026-02-31" },
+    { date: "not-a-date" },
+    { time: "99:99" },
+    { time: "12:60" },
+  ])
+    expect(() =>
+      parseBackup(
+        JSON.stringify({ ...fresh(), pet: { ...fresh().pet, ...pet } }),
+      ),
+    ).toThrow(/invalid or incompatible/);
+  expect(
+    parseBackup(
+      JSON.stringify({ ...fresh(), pet: { ...fresh().pet, time: "23:59" } }),
+    ).pet.time,
+  ).toBe("23:59");
+});
