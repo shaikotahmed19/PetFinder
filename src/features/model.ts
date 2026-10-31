@@ -174,7 +174,7 @@ export function parseBackup(s: string): Saved {
     return backupSchema.parse(JSON.parse(s));
   } catch {
     throw new Error(
-      "This backup is invalid or incompatible. Choose a JSON backup exported by PetFinder Kit.",
+      "This backup is invalid or incompatible. Choose a JSON backup exported by PawNotice.",
     );
   }
 }

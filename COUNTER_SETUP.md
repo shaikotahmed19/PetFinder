@@ -6,7 +6,7 @@ The poster toolkit still runs entirely in the browser. The newly requested globa
 
 Use Node.js 24 LTS, then `npm ci` and `npm run dev`. Vite automatically creates `.local/downloads.sqlite` and a random admin key in `.local/admin-token`. These files are ignored by Git and blocked from Vite file serving. Do not share the key or commit this directory.
 
-Open `http://127.0.0.1:5173/?view=admin` or choose **Owner dashboard** in the footer. Read the local admin key in your own terminal:
+Open `http://127.0.0.1:5173/admin/` or choose **Owner dashboard** in the footer. Read the local admin key in your own terminal:
 
 ```powershell
 Get-Content -LiteralPath .local/admin-token
@@ -50,3 +50,16 @@ Rotate a production key with `npx wrangler secret put ADMIN_TOKEN` if it is expo
 ## Verification
 
 API tests use a real in-memory SQLite database, including authorization, deduplication, rejected private fields, origin checks, rate limits, and oversized requests. The Worker also passes a local Wrangler dry-run build. Local HTTP checks confirmed that duplicate events count once, private reports require authorization, and `/.local/admin-token` returns 403. Nothing has been published to a cloud account.
+
+## Secret-file protection and production key generation
+
+Git ignores `.local/`, `.wrangler/`, `.env*`, `.dev.vars*`, `admin-token` / `admin-token.*`, and SQLite/database files and sidecars. No matching private files are tracked. Vite denies HTTP access to these local secrets and databases. Deploy only the configured `dist` assets and Worker; never upload the entire checkout, `.local`, or secret files into a public directory. Git ignore does not prevent manual copying or `git add -f`.
+
+For an already-deployed Worker, generate a fresh production key in PowerShell and copy it directly to your clipboard without printing it:
+
+```powershell
+node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))" | Set-Clipboard
+npx wrangler secret put ADMIN_TOKEN
+```
+
+Paste the key at Wrangler's hidden prompt and save it in your password manager. The secret update creates and deploys a Worker version immediately. The same key opens the live Owner dashboard. Do not reuse the local development key. Never put the value in `wrangler.jsonc`, a `VITE_` environment variable, frontend code, a URL, screenshots, or Git. Clear your clipboard after saving/using it. To rotate it, generate a new key and repeat the secret update.

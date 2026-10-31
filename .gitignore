@@ -9,3 +9,13 @@ dist/
 .wrangler/
 .dev.vars
 .env*
+# Private counter data, credentials, and local secret-file variants
+.dev.vars.*
+admin-token
+admin-token.*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*

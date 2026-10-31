@@ -14,8 +14,29 @@ export default defineConfig({
         "**/.local/**",
         "**/.wrangler/**",
         "**/.dev.vars",
+        "**/.dev.vars.*",
+        "**/admin-token",
+        "**/admin-token.*",
+        "**/*.db*",
         "**/*.sqlite*",
       ],
+    },
+  },
+  build: {
+    assetsInlineLimit: 0,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (/node_modules\/(?:react|react-dom|scheduler)\//.test(id))
+            return "react-vendor";
+          if (
+            /node_modules\/(?:zod|react-hook-form|@hookform\/resolvers)\//.test(
+              id,
+            )
+          )
+            return "forms-vendor";
+        },
+      },
     },
   },
   test: { environment: "jsdom", setupFiles: ["./src/test/setup.ts"] },

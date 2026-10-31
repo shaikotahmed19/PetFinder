@@ -1,3 +1,4 @@
+import AppLink from "../components/AppLink";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import type { View } from "../features/navigation";
 const steps = [
@@ -49,12 +50,12 @@ export default function HowItWorks({
           search organized. No registration or payment is needed.
         </p>
         <div className="guide-actions">
-          <button className="button" onClick={() => navigate("create")}>
+          <AppLink className="button" view="create" navigate={navigate}>
             Create a Missing Pet Poster <ArrowRight size={18} />
-          </button>
-          <button className="text-button" onClick={() => navigate("checklist")}>
+          </AppLink>
+          <AppLink className="text-button" view="checklist" navigate={navigate}>
             Start the search checklist <ArrowRight size={16} />
-          </button>
+          </AppLink>
         </div>
       </div>
       <ol className="guide-steps">
@@ -110,9 +111,9 @@ export default function HowItWorks({
           </details>
         ))}
       </section>
-      <button className="text-button" onClick={() => navigate("privacy")}>
+      <AppLink className="text-button" view="privacy" navigate={navigate}>
         Manage privacy, backups, and saved data <ArrowRight size={16} />
-      </button>
+      </AppLink>
     </section>
   );
 }

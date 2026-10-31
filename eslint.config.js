@@ -3,7 +3,7 @@ import ts from "typescript-eslint";
 import globals from "globals";
 import hooks from "eslint-plugin-react-hooks";
 export default ts.config(
-  { ignores: ["dist", "node_modules"] },
+  { ignores: ["dist", "node_modules", ".qa", ".local", ".wrangler"] },
   js.configs.recommended,
   ...ts.configs.recommended,
   {
@@ -15,5 +15,8 @@ export default ts.config(
       "react-hooks/exhaustive-deps": "warn",
     },
   },
-  { files: ["*.js"], languageOptions: { globals: globals.node } },
+  {
+    files: ["*.js", "scripts/**/*.mjs"],
+    languageOptions: { globals: globals.node },
+  },
 );

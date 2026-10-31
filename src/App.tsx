@@ -1,3 +1,6 @@
+import BrandLogo from "./components/BrandLogo";
+import AppLink from "./components/AppLink";
+import { pages, viewFromLocation, updateSeo } from "./features/seo";
 import DownloadDashboard from "./screens/DownloadDashboard";
 import HowItWorks from "./screens/HowItWorks";
 import SharePanel from "./components/SharePanel";
@@ -15,7 +18,6 @@ import {
   Download,
   ImagePlus,
   LockKeyhole,
-  PawPrint,
   RotateCw,
   ShieldCheck,
   Sparkles,
@@ -43,12 +45,27 @@ import {
 import PosterPreview from "./components/PosterPreview";
 import Home from "./screens/Home";
 import type { View } from "./features/navigation";
-export default function App() {
-  const [view, setView] = useState<View>(() =>
-    new URLSearchParams(window.location.search).get("view") === "admin"
-      ? "admin"
-      : "home",
+export default function App({ initialView }: { initialView?: View } = {}) {
+  const [view, setView] = useState<View>(
+    () =>
+      initialView ??
+      (typeof window === "undefined"
+        ? "home"
+        : viewFromLocation(window.location.pathname, window.location.search)),
   );
+  useEffect(() => {
+    updateSeo(view);
+  }, [view]);
+  useEffect(() => {
+    const pop = () => {
+      setView(
+        viewFromLocation(window.location.pathname, window.location.search),
+      );
+      setStatus("");
+    };
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, []);
   const [state, setState] = useState<Saved>(fresh);
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState("");
@@ -107,11 +124,8 @@ export default function App() {
   }, [state, ready]);
   function navigate(v: View) {
     setView(v);
-    window.history.replaceState(
-      null,
-      "",
-      v === "admin" ? "?view=admin" : window.location.pathname,
-    );
+    if (window.location.pathname !== pages[v].path || window.location.search)
+      window.history.pushState(null, "", pages[v].path);
     setStatus("");
     window.scrollTo({ top: 0 });
   }
@@ -210,41 +224,41 @@ export default function App() {
         <div className="nav-shell">
           <a
             className="brand"
-            href="#"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
               navigate("home");
             }}
           >
-            <span className="brand-icon">
-              <PawPrint size={23} />
-            </span>
-            petfinder<span className="brand-kit">kit</span>
+            <BrandLogo />
           </a>
           <nav aria-label="Main navigation">
-            <button
+            <AppLink
               className={view === "create" ? "active" : ""}
-              onClick={() => navigate("create")}
+              view="create"
+              navigate={navigate}
             >
               Poster maker
-            </button>
-            <button
+            </AppLink>
+            <AppLink
               className={view === "checklist" ? "active" : ""}
-              onClick={() => navigate("checklist")}
+              view="checklist"
+              navigate={navigate}
             >
               Search checklist
-            </button>
+            </AppLink>
           </nav>
           <ThemeControl />
           <span className="nav-note">
             <LockKeyhole size={13} /> Free. Private. No sign-up.
           </span>
-          <button
+          <AppLink
             className="button small nav-cta"
-            onClick={() => navigate("create")}
+            view="create"
+            navigate={navigate}
           >
             Create a poster <ArrowUpRight size={16} />
-          </button>
+          </AppLink>
         </div>
       </header>
       <main id="main">
@@ -771,9 +785,9 @@ export default function App() {
               appropriate local authority or emergency service. Search safely
               and respect private property.
             </div>
-            <button className="button" onClick={() => navigate("create")}>
+            <AppLink className="button" view="create" navigate={navigate}>
               Create your missing pet poster <ArrowRight size={17} />
-            </button>
+            </AppLink>
           </section>
         )}
         {view === "privacy" && (
@@ -858,7 +872,7 @@ export default function App() {
                         void run(async () => {
                           if (f.size > 9_000_000)
                             throw new Error(
-                              "Backup is too large. Choose a PetFinder Kit backup under 9 MB.",
+                              "Backup is too large. Choose a PawNotice backup under 9 MB.",
                             );
                           const next = parseBackup(await f.text());
                           await validateRestoredPhoto(next.photo);
@@ -932,19 +946,23 @@ export default function App() {
       <footer className="shell">
         <div>
           <span className="footer-brand">
-            <PawPrint size={19} /> petfinder kit
+            <BrandLogo compact />
           </span>
           <p>A little help. A little hope. A way home.</p>
         </div>
         <div>
-          <button onClick={() => navigate("privacy")}>
+          <AppLink view="privacy" navigate={navigate}>
             Privacy & saved data
-          </button>
-          <button onClick={() => navigate("how")}>How it works</button>
-          <button onClick={() => navigate("admin")}>Owner dashboard</button>
-          <button onClick={() => navigate("checklist")}>
+          </AppLink>
+          <AppLink view="how" navigate={navigate}>
+            How it works
+          </AppLink>
+          <AppLink view="admin" navigate={navigate}>
+            Owner dashboard
+          </AppLink>
+          <AppLink view="checklist" navigate={navigate}>
             Search checklist <ChevronRight size={13} />
-          </button>
+          </AppLink>
         </div>
         <span>Made for the ones you love.</span>
       </footer>

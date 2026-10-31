@@ -1,3 +1,4 @@
+import AppLink from "../components/AppLink";
 import DownloadCounter from "../components/DownloadCounter";
 import {
   ArrowRight,
@@ -38,15 +39,16 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
             follow a simple recovery checklist.
           </p>
           <div className="hero-actions">
-            <button className="button" onClick={() => navigate("create")}>
+            <AppLink className="button" view="create" navigate={navigate}>
               Create a Missing Pet Poster <ArrowRight size={19} />
-            </button>
-            <button
+            </AppLink>
+            <AppLink
               className="text-button"
-              onClick={() => navigate("checklist")}
+              view="checklist"
+              navigate={navigate}
             >
               What To Do Right Now <ArrowUpRight size={17} />
-            </button>
+            </AppLink>
           </div>
           <div className="hero-reassurance">
             <span>
@@ -158,8 +160,10 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
             <FileText />
           </span>
           <div>
-            <h2>A poster that gets noticed</h2>
-            <p>Clear, printable posters. Ready for your neighborhood.</p>
+            <h2>Free printable pet posters</h2>
+            <p>
+              Make a lost dog, missing cat, or other pet poster in PDF or PNG.
+            </p>
           </div>
         </article>
         <article>
@@ -191,9 +195,9 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
             everything out at once.
           </h2>
           <p>Lost your pet? Take action in minutes.</p>
-          <button className="text-button" onClick={() => navigate("create")}>
+          <AppLink className="text-button" view="create" navigate={navigate}>
             Let’s take the first step <ArrowRight size={17} />
-          </button>
+          </AppLink>
         </div>
         <ol>
           {[
@@ -232,9 +236,9 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
             this browser.
           </p>
         </div>
-        <button className="text-button" onClick={() => navigate("privacy")}>
+        <AppLink className="text-button" view="privacy" navigate={navigate}>
           Our privacy promise <ArrowUpRight size={16} />
-        </button>
+        </AppLink>
       </section>
     </>
   );

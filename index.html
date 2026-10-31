@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=pawnotice" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <script>
       (() => {
         let preference = "system";
@@ -22,15 +28,19 @@
       name="description"
       content="Lost your pet? Take action in minutes. Create a missing pet poster, share with your community, and follow a practical recovery checklist. Free and private."
     />
-    <meta property="og:title" content="PetFinder Kit — Let's bring them home" />
+    <meta property="og:title" content="PawNotice — Let's bring them home" />
     <meta
       property="og:description"
       content="Free missing pet posters, social images, and a practical search checklist. No registration needed."
     />
     <meta property="og:type" content="website" />
-    <title>PetFinder Kit — Let's Bring Them Home</title>
+    <title>PawNotice — Let's Bring Them Home</title>
   </head>
   <body>
+    <noscript
+      >This toolkit works best with JavaScript enabled. Your pet photos are
+      processed locally in your browser.</noscript
+    >
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

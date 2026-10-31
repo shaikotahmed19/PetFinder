@@ -1,4 +1,4 @@
-import "flag-icons/css/flag-icons.min.css";
+import CountryFlag from "./CountryFlag";
 import { detectCountry } from "../features/country";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -178,10 +178,7 @@ export default function LocationPickers({
             {kind === "date" ? (
               <CalendarDays size={17} />
             ) : selectedCountry ? (
-              <span
-                aria-hidden="true"
-                className={`fi fi-${selectedCountry.code.toLowerCase()} country-flag`}
-              />
+              <CountryFlag code={selectedCountry.code} />
             ) : (
               <Globe2 size={17} />
             )}
@@ -313,7 +310,7 @@ export default function LocationPickers({
                     <Search size={16} />
                     <input
                       aria-label="Search countries"
-                      placeholder="Search country or code…"
+                      placeholder="Search country"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                     />
@@ -350,10 +347,7 @@ export default function LocationPickers({
                             close(e.currentTarget);
                           }}
                         >
-                          <span
-                            aria-hidden="true"
-                            className={`fi fi-${c.code.toLowerCase()} country-flag`}
-                          />
+                          <CountryFlag code={c.code} />
                           <span>{c.name}</span>
                           {value === c.name && <Check size={15} />}
                         </button>

@@ -1,4 +1,4 @@
-# PetFinder Kit
+# PawNotice
 
 A missing-pet recovery toolkit with private browser-local drafts and a separate anonymous download counter built with React, TypeScript, Vite, Tailwind CSS, Lucide, React Hook Form, Zod, IndexedDB, Canvas, jsPDF, and QRCode.
 
@@ -71,10 +71,14 @@ Add accessible crop gestures, more language/font coverage, a multi-pet draft lib
 
 ## Verification results
 
-Lint, TypeScript, all 33 Vitest tests, and production build pass. The final dependency installation reported zero audit vulnerabilities. The minimatch override keeps development tooling on a patched release and has been checked with lint, tests, and build.
+Lint, TypeScript, all 37 Vitest tests, and production build pass. The final dependency installation reported zero audit vulnerabilities. The minimatch override keeps development tooling on a patched release and has been checked with lint, tests, and build.
 
 Browser checks covered the desktop homepage, 320-pixel layout without horizontal overflow, photo upload and preview, A4 PDF with QR, poster PNG, square and story image downloads, caption copying, browser reload, JSON backup export/restore, and deletion of the backed-up sample draft. PDF assembly and long-content render variants also have automated coverage using canvas/PDF test doubles. Native sharing and physical printing have not been verified on every device.
 
 Production output is in `dist/`. Zod emits two non-failing upstream pure-annotation warnings during bundling.
 
 Responsive browser checks cover widths 320, 390, 600, 768, 820, 1024, and 1440 pixels. The maker uses a single column below 1024px, and small phones use single-column fields, 16px inputs, larger touch targets, and bounded dropdowns. Guide, checklist, privacy, and dashboard sign-in were checked at 320, 390, 768, and 1440px without horizontal overflow. The caption expands to its content.
+
+## On-page SEO
+
+Public pages have crawlable URLs and are pre-rendered at build time. Configure the final owned domain with VITE_SITE_URL before release to generate canonical URLs, absolute social cards, and sitemap.xml. The admin page is noindex. See [SEO_SETUP.md](SEO_SETUP.md) for configuration and launch checks. The public-facing brand is PawNotice; internal storage and backend resource names remain compatible with existing drafts and deployments.

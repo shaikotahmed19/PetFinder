@@ -691,3 +691,126 @@ textarea {
     flex-basis: 100%;
   }
 }
+/* Crawlable internal links keep the same interface hierarchy. */
+a.button,
+a.outline,
+a.text-button {
+  text-decoration: none;
+}
+.nav-shell nav a,
+footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  padding: 10px 0;
+  color: #59695f;
+  font-size: 13px;
+  text-decoration: none;
+}
+.nav-shell nav a.active {
+  color: #174d45;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+[data-theme="dark"] .nav-shell nav a,
+[data-theme="dark"] footer a {
+  color: #b4c4b8;
+}
+[data-theme="dark"] .nav-shell nav a.active {
+  color: #a1bba7;
+}
+@media (max-width: 760px) {
+  .nav-shell nav a,
+  footer a {
+    min-height: 44px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .hero-actions > a.button {
+    width: 100%;
+  }
+  .guide-actions > a.button {
+    width: 100%;
+  }
+}
+.pawnotice-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  color: #24473b;
+}
+.pawnotice-logo > svg {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+.pawnotice-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 25px;
+  letter-spacing: -1.15px;
+  line-height: 1.2;
+}
+.pawnotice-wordmark strong {
+  font-weight: 750;
+}
+.pawnotice-wordmark > span {
+  font-weight: 400;
+}
+.notice-paper {
+  fill: #21584b;
+}
+.notice-fold {
+  fill: #628c76;
+}
+.notice-paw {
+  fill: #fbfaf3;
+}
+.pawnotice-logo.compact > svg {
+  width: 30px;
+  height: 30px;
+}
+.pawnotice-logo.compact .pawnotice-wordmark {
+  font-size: 19px;
+  letter-spacing: -0.7px;
+}
+[data-theme="dark"] .pawnotice-logo {
+  color: #cbd1ca;
+}
+[data-theme="dark"] .notice-paper {
+  fill: #99baa5;
+}
+[data-theme="dark"] .notice-fold {
+  fill: #6e9880;
+}
+[data-theme="dark"] .notice-paw {
+  fill: #20392e;
+}
+@media (max-width: 760px) {
+  .pawnotice-logo > svg {
+    width: 35px;
+    height: 35px;
+  }
+  .pawnotice-wordmark {
+    font-size: 23px;
+    letter-spacing: -1px;
+  }
+  .brand {
+    gap: 0;
+  }
+}
+@media (max-width: 360px) {
+  .pawnotice-logo {
+    gap: 4px;
+  }
+  .pawnotice-logo > svg {
+    width: 30px;
+    height: 30px;
+  }
+  .pawnotice-wordmark {
+    font-size: 20px;
+    letter-spacing: -0.9px;
+  }
+}

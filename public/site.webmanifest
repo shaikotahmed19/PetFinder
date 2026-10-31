@@ -1,0 +1,23 @@
+{
+  "name": "PawNotice",
+  "short_name": "PawNotice",
+  "description": "Free missing pet posters and a practical search checklist.",
+  "start_url": "/",
+  "display": "browser",
+  "theme_color": "#21584b",
+  "background_color": "#fbfaf6",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

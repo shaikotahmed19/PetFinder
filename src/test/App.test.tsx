@@ -10,7 +10,7 @@ it("opens the maker without registration, reports validation, and checks a searc
   window.scrollTo = vi.fn();
   render(<App />);
   fireEvent.click(
-    screen.getByRole("button", { name: "Create a Missing Pet Poster" }),
+    screen.getByRole("link", { name: "Create a Missing Pet Poster" }),
   );
   await waitFor(() =>
     expect(screen.getByLabelText("Pet name")).not.toBeDisabled(),
@@ -23,9 +23,7 @@ it("opens the maker without registration, reports validation, and checks a searc
       screen.getAllByText("Please fill in this field.").length,
     ).toBeGreaterThan(0),
   );
-  fireEvent.click(
-    screen.getAllByRole("button", { name: "Search checklist" })[0],
-  );
+  fireEvent.click(screen.getAllByRole("link", { name: "Search checklist" })[0]);
   const box = screen.getByRole("checkbox", {
     name: /Start close to the last-seen location/,
   });
