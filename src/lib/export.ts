@@ -196,5 +196,5 @@ export async function exportPDF(
     pdf.internal.pageSize.getWidth(),
     pdf.internal.pageSize.getHeight(),
   );
-  pdf.save("missing-pet-poster.pdf");
+  download(pdf.output("blob"), "missing-pet-poster.pdf");
 }

@@ -1,3 +1,4 @@
+import DownloadCounter from "../components/DownloadCounter";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -180,6 +181,7 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
           </div>
         </article>
       </section>
+      <DownloadCounter />
       <section className="how shell" id="how-it-works">
         <div>
           <div className="eyebrow">SIMPLE STEPS. MEANINGFUL ACTION.</div>
@@ -226,8 +228,8 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
         <div>
           <strong>Your pet’s story stays in your hands.</strong>
           <p>
-            No accounts, no tracking, no hidden uploads. Your photos and draft
-            stay in this browser.
+            No accounts or hidden photo uploads. Your photos and draft stay in
+            this browser.
           </p>
         </div>
         <button className="text-button" onClick={() => navigate("privacy")}>

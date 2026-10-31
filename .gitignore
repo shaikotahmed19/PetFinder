@@ -4,3 +4,8 @@ dist/
 
 .qa/
 *.tsbuildinfo
+
+.local/
+.wrangler/
+.dev.vars
+.env*

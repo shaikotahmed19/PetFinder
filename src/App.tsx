@@ -1,3 +1,5 @@
+import DownloadDashboard from "./screens/DownloadDashboard";
+import HowItWorks from "./screens/HowItWorks";
 import SharePanel from "./components/SharePanel";
 import CaptionBox from "./components/CaptionBox";
 import ThemeControl from "./components/ThemeControl";
@@ -42,7 +44,11 @@ import PosterPreview from "./components/PosterPreview";
 import Home from "./screens/Home";
 import type { View } from "./features/navigation";
 export default function App() {
-  const [view, setView] = useState<View>("home");
+  const [view, setView] = useState<View>(() =>
+    new URLSearchParams(window.location.search).get("view") === "admin"
+      ? "admin"
+      : "home",
+  );
   const [state, setState] = useState<Saved>(fresh);
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState("");
@@ -101,6 +107,11 @@ export default function App() {
   }, [state, ready]);
   function navigate(v: View) {
     setView(v);
+    window.history.replaceState(
+      null,
+      "",
+      v === "admin" ? "?view=admin" : window.location.pathname,
+    );
     setStatus("");
     window.scrollTo({ top: 0 });
   }
@@ -238,6 +249,8 @@ export default function App() {
       </header>
       <main id="main">
         {view === "home" && <Home navigate={navigate} />}
+        {view === "how" && <HowItWorks navigate={navigate} />}
+        {view === "admin" && <DownloadDashboard />}
         {view === "create" && (
           <section className="shell workspace">
             <div className="page-heading">
@@ -776,13 +789,28 @@ export default function App() {
               <p>
                 Pet details, a resized copy of your photo, poster settings,
                 checklist progress, and sighting notes are saved in your browser
-                using local storage technology (IndexedDB). There are no
-                accounts, tracking scripts, or analytics.
+                using local storage technology (IndexedDB). Your pet details are
+                never sent to the counter. Anonymous download events contain
+                only a random event ID and file format. Your theme preference is
+                saved separately in local storage.
               </p>
               <p>
                 Data is only available in this browser on this device. Clearing
                 browser data, using private browsing, or losing your device can
                 remove it. Download a backup to keep a copy.
+              </p>
+              <h2>Download statistics</h2>
+              <p>
+                When a poster or social image download starts, the site sends a
+                random event ID and file format to its counter. The counter
+                records the time and publishes only the total. The owner
+                dashboard shows totals by day and format. It does not receive
+                your pet name, photo, contact details, or sighting notes. A
+                short-lived, keyed hash of the connection address limits abusive
+                requests and expires after a few minutes; raw IP addresses are
+                not saved in the counter database. Hosting providers may keep
+                their own connection logs. Clearing a local draft does not
+                remove anonymous download counts.
               </p>
               <h2>What you choose to share</h2>
               <p>
@@ -912,17 +940,8 @@ export default function App() {
           <button onClick={() => navigate("privacy")}>
             Privacy & saved data
           </button>
-          <button
-            onClick={() => {
-              navigate("home");
-              setTimeout(
-                () => document.getElementById("how-it-works")?.scrollIntoView(),
-                10,
-              );
-            }}
-          >
-            How it works
-          </button>
+          <button onClick={() => navigate("how")}>How it works</button>
+          <button onClick={() => navigate("admin")}>Owner dashboard</button>
           <button onClick={() => navigate("checklist")}>
             Search checklist <ChevronRight size={13} />
           </button>

@@ -10,12 +10,15 @@ vi.mock("qrcode", () => ({
     toDataURL: vi.fn().mockResolvedValue("data:image/png;base64,test"),
   },
 }));
-const pdfMocks = vi.hoisted(() => ({ save: vi.fn(), addImage: vi.fn() }));
+const pdfMocks = vi.hoisted(() => ({
+  output: vi.fn(() => new Blob(["pdf"], { type: "application/pdf" })),
+  addImage: vi.fn(),
+}));
 vi.mock("jspdf", () => ({
   jsPDF: class {
     internal = { pageSize: { getWidth: () => 210, getHeight: () => 297 } };
     addImage = pdfMocks.addImage;
-    save = pdfMocks.save;
+    output = pdfMocks.output;
   },
 }));
 it("renders the required export dimensions including long-content and QR variants", async () => {
@@ -69,6 +72,6 @@ it("renders the required export dimensions including long-content and QR variant
   );
   await exportPDF(letter, "letter");
   expect(pdfMocks.addImage).toHaveBeenCalled();
-  expect(pdfMocks.save).toHaveBeenCalledWith("missing-pet-poster.pdf");
+  expect(pdfMocks.output).toHaveBeenCalledWith("blob");
   vi.restoreAllMocks();
 });

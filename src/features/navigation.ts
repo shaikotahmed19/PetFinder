@@ -1,1 +1,2 @@
-export type View = "home" | "create" | "checklist" | "privacy";
+export type View =
+  "home" | "create" | "checklist" | "privacy" | "how" | "admin";

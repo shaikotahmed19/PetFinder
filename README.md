@@ -1,10 +1,10 @@
 # PetFinder Kit
 
-A private, browser-only missing-pet recovery toolkit built with React, TypeScript, Vite, Tailwind CSS, Lucide, React Hook Form, Zod, IndexedDB, Canvas, jsPDF, and QRCode.
+A missing-pet recovery toolkit with private browser-local drafts and a separate anonymous download counter built with React, TypeScript, Vite, Tailwind CSS, Lucide, React Hook Form, Zod, IndexedDB, Canvas, jsPDF, and QRCode.
 
 ## Run locally
 
-Use Node.js 24 LTS (tested with 24.22.1), or Node.js 22.13+ on the 22.x release line. The test and lint toolchain needs these newer versions.
+Use Node.js 24 LTS (tested with 24.22.1). The local download-counter development server uses Node�s built-in SQLite support.
 
 ```sh
 npm ci
@@ -33,13 +33,19 @@ npm run build
 - `src/lib/image.ts`: local decoding, resizing, and file downloads
 - `src/lib/export.ts`: shared poster/social canvas renderer and PDF generation
 - `src/test/`: essential validation and privacy regression tests
-- `src/style.css`: responsive layout, Tailwind entry, accessibility, and print styles
+- `src/style.css`: base styling, Tailwind entry, themes, and print styles
+- `src/responsive.css`: viewport refinements across all screens
+- `src/screens/HowItWorks.tsx`: full usage guide and FAQs
+- `src/screens/DownloadDashboard.tsx`: private count dashboard
+- `src/components/DownloadCounter.tsx`: public aggregate count
+- `server/`: local SQLite integration, Worker API, and database migrations
+- `COUNTER_SETUP.md`: local testing, production configuration, privacy, and metric definitions
 
 ## Features
 
-No registration or backend. Create missing-pet posters using an uploaded JPEG/PNG/WebP, with crop positioning, zoom, rotation, and two templates. Export A4/US Letter PDF, high-resolution PNG, square social images, and story images. Choose published contact details and an optional email/call QR code. Copy captions or use native sharing when available. Drafts, photo, preferences, checklist, and sighting notes save locally. Export/restore validated JSON backups or delete local data.
+No registration is needed. The pet tools require no backend; global download statistics use the small backend described below. Create missing-pet posters using an uploaded JPEG/PNG/WebP, with crop positioning, zoom, rotation, and two templates. Export A4/US Letter PDF, high-resolution PNG, square social images, and story images. Choose published contact details and an optional email/call QR code. Copy captions or use native sharing when available. Drafts, photo, preferences, checklist, and sighting notes save locally. Export/restore validated JSON backups or delete local data.
 
-The landing page uses an original inline illustration, explicitly labeled as illustrative. Uploaded photos are used in real exports. No remote fonts, photos, analytics, external APIs, or runtime uploads.
+The landing page uses an original inline illustration, explicitly labeled as illustrative. Uploaded photos are used in real exports. No pet photos or contact information are uploaded. Download events contain only a random event ID and file format; the counter adds a UTC timestamp. The public total and private owner dashboard are explained in COUNTER_SETUP.md.
 
 ## Deploy
 
@@ -49,7 +55,7 @@ Run `npm ci` and `npm run build`. Deploy the resulting `dist` directory:
 - Netlify: build `npm run build`, publish `dist`.
 - Cloudflare Pages: build `npm run build`, output `dist`.
 
-There are no server routes, secrets, or environment variables. Use HTTPS for clipboard and sharing support. Screens are local UI state; no rewrite rules are needed.
+The static deployment above supports the pet tools but not the global counter. For the counter, deploy the supplied Cloudflare Worker + D1 configuration and set its ADMIN_TOKEN secret; see [COUNTER_SETUP.md](COUNTER_SETUP.md). When API routes are unavailable, no public count is shown. Use HTTPS for clipboard and sharing support.
 
 ## Privacy and limitations
 
@@ -65,9 +71,10 @@ Add accessible crop gestures, more language/font coverage, a multi-pet draft lib
 
 ## Verification results
 
-Lint, TypeScript, all 14 Vitest tests, and production build pass. The final dependency installation reported zero audit vulnerabilities. The minimatch override keeps development tooling on a patched release and has been checked with lint, tests, and build.
+Lint, TypeScript, all 33 Vitest tests, and production build pass. The final dependency installation reported zero audit vulnerabilities. The minimatch override keeps development tooling on a patched release and has been checked with lint, tests, and build.
 
 Browser checks covered the desktop homepage, 320-pixel layout without horizontal overflow, photo upload and preview, A4 PDF with QR, poster PNG, square and story image downloads, caption copying, browser reload, JSON backup export/restore, and deletion of the backed-up sample draft. PDF assembly and long-content render variants also have automated coverage using canvas/PDF test doubles. Native sharing and physical printing have not been verified on every device.
 
 Production output is in `dist/`. Zod emits two non-failing upstream pure-annotation warnings during bundling.
 
+Responsive browser checks cover widths 320, 390, 600, 768, 820, 1024, and 1440 pixels. The maker uses a single column below 1024px, and small phones use single-column fields, 16px inputs, larger touch targets, and bounded dropdowns. Guide, checklist, privacy, and dashboard sign-in were checked at 320, 390, 768, and 1440px without horizontal overflow. The caption expands to its content.

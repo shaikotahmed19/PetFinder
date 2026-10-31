@@ -1,3 +1,4 @@
+import { recordDownload } from "../features/metrics";
 export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const im = new Image();
@@ -42,6 +43,7 @@ export function download(blob: Blob, name: string) {
   a.href = url;
   a.download = name;
   a.click();
+  recordDownload(name);
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
