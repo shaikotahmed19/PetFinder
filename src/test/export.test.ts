@@ -1,0 +1,74 @@
+import { it, expect, vi } from "vitest";
+import { fresh } from "../features/model";
+import { renderPoster, exportPDF } from "../lib/export";
+vi.mock("../lib/image", () => ({
+  loadImage: vi.fn().mockResolvedValue({ width: 1200, height: 900 }),
+  download: vi.fn(),
+}));
+vi.mock("qrcode", () => ({
+  default: {
+    toDataURL: vi.fn().mockResolvedValue("data:image/png;base64,test"),
+  },
+}));
+const pdfMocks = vi.hoisted(() => ({ save: vi.fn(), addImage: vi.fn() }));
+vi.mock("jspdf", () => ({
+  jsPDF: class {
+    internal = { pageSize: { getWidth: () => 210, getHeight: () => 297 } };
+    addImage = pdfMocks.addImage;
+    save = pdfMocks.save;
+  },
+}));
+it("renders the required export dimensions including long-content and QR variants", async () => {
+  const ctx = {
+    scale: vi.fn(),
+    fillRect: vi.fn(),
+    fillText: vi.fn(),
+    save: vi.fn(),
+    restore: vi.fn(),
+    beginPath: vi.fn(),
+    rect: vi.fn(),
+    clip: vi.fn(),
+    translate: vi.fn(),
+    rotate: vi.fn(),
+    drawImage: vi.fn(),
+    measureText: (s: string) => ({ width: s.length * 18 }),
+  };
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+    ctx as unknown as CanvasRenderingContext2D,
+  );
+  const s = fresh();
+  s.pet = {
+    ...s.pet,
+    name: "Long ".repeat(12),
+    area: "Neighborhood ".repeat(9),
+    features: "Distinctive markings ".repeat(12),
+    email: "owner@example.com",
+  };
+  for (const [kind, w, h] of [
+    ["poster", 1600, 2263],
+    ["square", 1080, 1080],
+    ["story", 1080, 1920],
+  ] as const) {
+    const c = await renderPoster(
+      s.pet,
+      "local-photo",
+      { ...s.settings, qr: true },
+      kind,
+    );
+    expect([c.width, c.height]).toEqual([w, h]);
+  }
+  const letter = await renderPoster(s.pet, "local-photo", {
+    ...s.settings,
+    paper: "letter",
+    rotation: 90,
+  });
+  expect(letter.height).toBe(2071);
+  expect(ctx.drawImage).toHaveBeenCalled();
+  vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(
+    "data:image/jpeg;base64,test",
+  );
+  await exportPDF(letter, "letter");
+  expect(pdfMocks.addImage).toHaveBeenCalled();
+  expect(pdfMocks.save).toHaveBeenCalledWith("missing-pet-poster.pdf");
+  vi.restoreAllMocks();
+});
