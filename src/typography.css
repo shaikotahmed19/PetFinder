@@ -1,0 +1,191 @@
+/* Shared reading scale. System fonts render immediately, including offline. */
+:root {
+  line-height: 1.6;
+  font-size: 16px;
+  --reading-muted: #52665a;
+}
+body {
+  text-rendering: optimizeLegibility;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 650;
+  text-wrap: balance;
+}
+h2 {
+  letter-spacing: -0.025em;
+}
+h3 {
+  letter-spacing: -0.015em;
+}
+p {
+  color: var(--reading-muted);
+}
+.workspace h1,
+.how h2 {
+  font-family: inherit;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.hero-description {
+  font-size: 18px;
+  line-height: 1.8;
+}
+.panel h2,
+.guide-steps h2 {
+  font-size: 20px;
+}
+.panel p,
+.section-title p,
+.benefits p,
+.how p,
+.how li p,
+.privacy-strip p,
+.checklist-item span span {
+  font-size: 14px;
+  line-height: 1.75;
+}
+.benefits h2,
+.how h3 {
+  font-size: 16px;
+}
+.field {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.field label span {
+  font-size: 12px;
+  color: var(--reading-muted);
+}
+input:not([type="checkbox"], [type="range"], [type="file"]),
+select,
+textarea,
+.picker summary {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+input::placeholder,
+textarea::placeholder {
+  font-size: 14px;
+}
+.button,
+.outline {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.small {
+  font-size: 13px;
+}
+.helper,
+.picker-hint,
+.save-status,
+.error,
+.hero-reassurance,
+.nav-note,
+footer p,
+footer > span,
+.theme-menu small {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.helper,
+.picker-hint,
+.save-status {
+  color: var(--reading-muted);
+}
+.country-suggestion,
+.country-suggestion button {
+  font-size: 12px !important;
+  line-height: 1.7;
+}
+nav button,
+nav a,
+footer button,
+footer a {
+  font-size: 13px;
+}
+.country-options button,
+.theme-menu strong {
+  font-size: 14px;
+}
+.country-group {
+  font-size: 11px;
+  letter-spacing: 0.07em;
+}
+.calendar-grid button {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.calendar-grid > span {
+  font-size: 12px;
+}
+.eyebrow {
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.14em;
+}
+.how .eyebrow {
+  font-size: 11px;
+}
+textarea.caption-box {
+  font-size: 15px;
+  line-height: 1.8;
+}
+.share-panel h3 {
+  font-size: 15px;
+}
+.platform-buttons button {
+  font-size: 13px;
+}
+
+@media screen {
+  :root[data-theme="dark"] {
+    --reading-muted: #bdc8bf;
+  }
+  [data-theme="dark"] h1,
+  [data-theme="dark"] h2,
+  [data-theme="dark"] h3,
+  [data-theme="dark"] .field > label {
+    color: #e4e9e2;
+  }
+  [data-theme="dark"] .pawnotice-logo {
+    color: #dce5dc;
+  }
+  [data-theme="dark"] .country-suggestion > span,
+  [data-theme="dark"] .theme-menu small {
+    color: var(--reading-muted);
+  }
+  [data-theme="dark"] .counter-private,
+  [data-theme="dark"] .metric-cards span,
+  [data-theme="dark"] .metrics-table caption {
+    color: var(--reading-muted);
+  }
+  [data-theme="dark"] .share-panel,
+  [data-theme="dark"] .platform-buttons button {
+    border-color: #59695e;
+  }
+  [data-theme="dark"] .platform-buttons button {
+    color: #dce5dc;
+  }
+  /* Preserve the intentional ink colours inside the printed poster artwork. */
+  [data-theme="dark"] .sample-poster h2,
+  [data-theme="dark"] .blank-poster h2 {
+    color: inherit;
+  }
+}
+@media (max-width: 480px) {
+  .hero-description {
+    font-size: 16px;
+  }
+  .workspace h1 {
+    font-size: 32px;
+  }
+  .panel h2,
+  .guide-steps h2 {
+    font-size: 19px;
+  }
+}

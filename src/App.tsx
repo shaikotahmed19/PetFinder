@@ -1,4 +1,5 @@
 import BrandLogo from "./components/BrandLogo";
+import PetTypePicker from "./components/PetTypePicker";
 import AppLink from "./components/AppLink";
 import { pages, viewFromLocation, updateSeo } from "./features/seo";
 import DownloadDashboard from "./screens/DownloadDashboard";
@@ -200,16 +201,6 @@ export default function App({ initialView }: { initialView?: View } = {}) {
           {form.formState.errors[name]?.message}
         </small>
       )}
-    </div>
-  );
-  const select = (name: keyof Pet, label: string, options: string[]) => (
-    <div className="field">
-      <label htmlFor={name}>{label}</label>
-      <select id={name} {...form.register(name)}>
-        {options.map((o) => (
-          <option key={o}>{o}</option>
-        ))}
-      </select>
     </div>
   );
   const checkedCount = checklist.filter(([id]) =>
@@ -416,7 +407,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                         max: 60,
                         placeholder: "e.g. Charlie",
                       })}
-                      {select("type", "Pet type", ["Dog", "Cat", "Other"])}
+                      <PetTypePicker form={form} />
                       {field("breed", "Breed", { optional: true, max: 80 })}
                       {field("color", "Primary color", { max: 80 })}
                       {field("size", "Size", {

@@ -31,7 +31,8 @@ export function contactAction(p: Pet) {
 }
 export function caption(p: Pet) {
   const d = posterData(p);
-  return `MISSING ${p.type.toUpperCase()}: ${d.name}\n\nLast seen: ${d.location}\n${d.date}\n\n${d.description}. ${d.features}${d.additional ? "\n" + d.additional : ""}\n\nIf you see ${d.name}, please do not chase. Note the location and contact ${d.contacts.join(" or ")}.\nPlease share with your local community. Thank you for helping bring ${d.name} home.\n\n#MissingPet #Lost${p.type === "Other" ? "Pet" : p.type}`;
+  const hashtag = p.type === "Other" ? "Pet" : p.type.replace(/\s+/g, "");
+  return `MISSING ${p.type.toUpperCase()}: ${d.name}\n\nLast seen: ${d.location}\n${d.date}\n\n${d.description}. ${d.features}${d.additional ? "\n" + d.additional : ""}\n\nIf you see ${d.name}, please do not chase. Note the location and contact ${d.contacts.join(" or ")}.\nPlease share with your local community. Thank you for helping bring ${d.name} home.\n\n#MissingPet #Lost${hashtag}`;
 }
 export const checklist = [
   [

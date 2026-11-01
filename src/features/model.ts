@@ -1,10 +1,11 @@
 import { detectCountry } from "./country";
 import { z } from "zod";
+import { petTypes } from "./petTypes";
 const text = (max = 120) =>
   z.string().trim().max(max, `Please use ${max} characters or fewer.`);
 export const draftSchema = z.object({
   name: text(60),
-  type: z.enum(["Dog", "Cat", "Other"]),
+  type: z.enum(petTypes),
   breed: text(80),
   color: text(80),
   size: text(40),

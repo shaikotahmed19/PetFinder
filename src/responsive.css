@@ -1,4 +1,77 @@
 /* Responsive layout and touch refinements, shared by every screen. */
+.pet-type-picker {
+  position: relative;
+}
+.pet-type-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px;
+  border: 1px solid #cfd8cc;
+  border-radius: 6px;
+  background: #fff;
+  color: #29463b;
+  font-size: 16px;
+  font-weight: 400;
+  text-align: left;
+}
+.pet-type-panel.picker-popover {
+  top: 100%;
+  left: 0;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.pet-type-panel > .country-search {
+  flex-shrink: 0;
+}
+.pet-type-options {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pet-type-options button {
+  justify-content: space-between;
+}
+.pet-type-options .country-group {
+  margin-top: 14px;
+}
+[data-theme="dark"] .pet-type-trigger {
+  background: #232b26;
+  color: #dce5dc;
+  border-color: #59695e;
+}
+.theme-trigger.appearance-toggle {
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #d5ddd2;
+  border-radius: 8px;
+  color: #52665a;
+}
+.theme-trigger.appearance-toggle > span {
+  display: inline;
+  font-size: 12px;
+  font-weight: 600;
+}
+.theme-trigger.appearance-toggle > svg:last-child {
+  display: block;
+}
+[data-theme="dark"] .theme-trigger.appearance-toggle {
+  color: #bdc8bf;
+  border-color: #46554b;
+}
+@media (max-width: 480px) {
+  .theme-trigger.appearance-toggle > span {
+    display: none;
+  }
+}
 main,
 .shell,
 .editor-grid,

@@ -22,7 +22,7 @@ export function useTheme() {
       document.documentElement.style.colorScheme = theme;
       document
         .querySelector('meta[name="theme-color"]')
-        ?.setAttribute("content", theme === "dark" ? "#222826" : "#fbfaf6");
+        ?.setAttribute("content", theme === "dark" ? "#202624" : "#fbfaf6");
     };
     apply();
     media?.addEventListener("change", apply);

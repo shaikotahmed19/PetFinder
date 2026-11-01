@@ -1,4 +1,4 @@
-import { Moon, Sun, Monitor, Check, ChevronDown } from "lucide-react";
+import { Moon, Sun, SunMoon, Monitor, Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTheme, type ThemePreference } from "../features/theme";
 const choices = [
@@ -16,7 +16,6 @@ export default function ThemeControl() {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const Current = choices.find((c) => c.value === preference)!.Icon;
   useEffect(() => {
     const dismiss = (e: PointerEvent) => {
       if (e.target instanceof Node && !root.current?.contains(e.target))
@@ -47,16 +46,17 @@ export default function ThemeControl() {
     >
       <button
         ref={trigger}
-        className="theme-trigger"
+        className="theme-trigger appearance-toggle"
         type="button"
         aria-label={`Appearance: ${preference}. Change theme`}
         aria-expanded={open}
         aria-controls="theme-options"
+        title="Change theme: System, Light or Dark"
         onClick={() => setOpen((v) => !v)}
       >
-        <Current size={18} />
-        <span>Appearance</span>
-        <ChevronDown size={13} />
+        <SunMoon size={20} aria-hidden="true" />
+        <span>Theme</span>
+        <ChevronDown size={12} aria-hidden="true" />
       </button>
       {open && (
         <div

@@ -1,6 +1,12 @@
 @import "tailwindcss";
 :root {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family:
+    "Segoe UI Variable Text",
+    "Segoe UI",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Helvetica Neue",
+    sans-serif;
   color: #263e37;
   background: #fbfaf6;
   font-synthesis: none;
@@ -505,8 +511,9 @@ nav button.active {
   font-size: 11px;
   margin: 4px 0 0;
 }
-.privacy-strip button {
+.privacy-strip .text-button {
   margin-left: auto;
+  flex-shrink: 0;
   white-space: nowrap;
 }
 footer {
@@ -1091,7 +1098,7 @@ progress {
   .privacy-strip {
     flex-wrap: wrap;
   }
-  .privacy-strip button {
+  .privacy-strip .text-button {
     margin-left: 45px;
   }
   .editor-grid {
@@ -1241,7 +1248,7 @@ progress {
   .privacy-strip p {
     font-size: 11px;
   }
-  .privacy-strip button {
+  .privacy-strip .text-button {
     margin-left: 40px;
     margin-top: -6px;
   }
@@ -1671,12 +1678,12 @@ progress {
   margin-top: 3px;
 }
 :root[data-theme="dark"] {
-  color: #cbd1ca;
-  background: #222826;
+  color: #e0e5df;
+  background: #202624;
   color-scheme: dark;
 }
 [data-theme="dark"] header {
-  background: #222826;
+  background: #202624;
   border-color: #2e4238;
 }
 [data-theme="dark"] p,
@@ -1687,65 +1694,65 @@ progress {
 [data-theme="dark"] footer > span,
 [data-theme="dark"] .hero-reassurance,
 [data-theme="dark"] .save-status {
-  color: #adbcaf;
+  color: #bdc8bf;
 }
 [data-theme="dark"] .hero h1 {
-  color: #cfd4cc;
+  color: #e4e9e2;
 }
 [data-theme="dark"] .home-word {
-  color: #9ab49a;
+  color: #abc8b0;
 }
 [data-theme="dark"] .eyebrow {
-  color: #9daf99;
+  color: #b5cbb9;
 }
 [data-theme="dark"] nav button,
 [data-theme="dark"] footer button {
-  color: #b4c4b8;
+  color: #c2cec5;
 }
 [data-theme="dark"] nav button.active,
 [data-theme="dark"] .text-button {
-  color: #a1bba7;
+  color: #b7d4bf;
 }
 [data-theme="dark"] .button {
-  background: #476c5b;
-  color: #edf1e9;
+  background: #426b58;
+  color: #f0f3ed;
   box-shadow: none;
 }
 [data-theme="dark"] .button:hover {
-  background: #527b67;
+  background: #4b7863;
 }
 [data-theme="dark"] .brand-icon {
-  background: #476c5b;
-  color: #edf1e9;
+  background: #426b58;
+  color: #f0f3ed;
 }
 [data-theme="dark"] .panel,
 [data-theme="dark"] .checklist-item,
 [data-theme="dark"] .picker-popover,
 [data-theme="dark"] .theme-menu {
-  background: #292f2c;
-  border-color: #3b453e;
+  background: #29312d;
+  border-color: #414d45;
   box-shadow: 0 8px 28px #00000014;
 }
 [data-theme="dark"] input:not([type="checkbox"], [type="range"], [type="file"]),
 [data-theme="dark"] select,
 [data-theme="dark"] textarea,
 [data-theme="dark"] .picker summary {
-  background: #242b27;
-  color: #c7cec7;
-  border-color: #58655b;
+  background: #232b26;
+  color: #dce5dc;
+  border-color: #59695e;
 }
 [data-theme="dark"] input::placeholder,
 [data-theme="dark"] textarea::placeholder {
-  color: #a1b1a4;
+  color: #aab9ae;
 }
 [data-theme="dark"] .field label span {
-  color: #adbcaf;
+  color: #bdc8bf;
 }
 [data-theme="dark"] .outline,
 [data-theme="dark"] .template {
-  background: #303a32;
-  color: #c7cec7;
-  border-color: #4b6452;
+  background: #2e3a32;
+  color: #dce5dc;
+  border-color: #607366;
 }
 [data-theme="dark"] .outline:hover {
   background: #38483c;
@@ -1757,17 +1764,17 @@ progress {
 [data-theme="dark"] .upload-zone {
   background: #2c3730;
   border-color: #637968;
-  color: #b2c4ad;
+  color: #c4d6c5;
 }
 [data-theme="dark"] .upload-zone > span {
-  color: #b2c2ad;
+  color: #bdcebf;
 }
 [data-theme="dark"] .notice,
 [data-theme="dark"] .privacy-strip,
 [data-theme="dark"] .progress-panel,
 [data-theme="dark"] .checklist-item.done {
   background: #303c32;
-  color: #d1e2d1;
+  color: #d9e5d9;
 }
 [data-theme="dark"] .section-title > span,
 [data-theme="dark"] .how li > span,
@@ -1784,12 +1791,12 @@ progress {
 [data-theme="dark"] footer,
 [data-theme="dark"] .nav-shell nav,
 [data-theme="dark"] .date-shortcuts {
-  border-color: #3b453e;
+  border-color: #414d45;
 }
 [data-theme="dark"] .checklist-item span span,
 [data-theme="dark"] .progress-panel span,
 [data-theme="dark"] .preview-heading > span {
-  color: #b1c2af;
+  color: #c1cfc0;
 }
 [data-theme="dark"] .poster-frame {
   background: #303a33;
@@ -1809,7 +1816,7 @@ progress {
   opacity: 0.15;
 }
 [data-theme="dark"] .art-caption {
-  color: #a6b99f;
+  color: #bdcdbd;
 }
 [data-theme="dark"] .sample-poster {
   color: #263e37;
@@ -1820,12 +1827,12 @@ progress {
 [data-theme="dark"] .floating-ready {
   background: #303b32;
   border-color: #435a43;
-  color: #c7cec7;
+  color: #dce5dc;
   box-shadow: 0 8px 24px #00000018;
 }
 [data-theme="dark"] .floating-note strong,
 [data-theme="dark"] .floating-ready strong {
-  color: #b8cbb0;
+  color: #cedfca;
 }
 [data-theme="dark"] .floating-note svg {
   color: #dabb8e;
@@ -1870,13 +1877,13 @@ progress {
 [data-theme="dark"] .calendar-grid button,
 [data-theme="dark"] .country-options button,
 [data-theme="dark"] .theme-menu button {
-  color: #c7cec7;
+  color: #dce5dc;
 }
 [data-theme="dark"] .calendar-grid > span,
 [data-theme="dark"] .country-group,
 [data-theme="dark"] .theme-menu > p,
 [data-theme="dark"] .theme-menu small {
-  color: #adc4a7;
+  color: #bccdbd;
 }
 [data-theme="dark"] .calendar-grid button:hover,
 [data-theme="dark"] .country-options button:hover,
@@ -1887,7 +1894,7 @@ progress {
 }
 [data-theme="dark"] .calendar-grid button.chosen {
   background: #4e705b;
-  color: #edf1e9;
+  color: #f0f3ed;
 }
 [data-theme="dark"] .picker summary > svg,
 [data-theme="dark"] .theme-trigger,
@@ -1895,7 +1902,7 @@ progress {
   color: #a3bba6;
 }
 [data-theme="dark"] .theme-trigger {
-  border-color: #58655b;
+  border-color: #59695e;
 }
 [data-theme="dark"] .picker[open] summary {
   border-color: #8ca992;
