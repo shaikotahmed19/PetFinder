@@ -1,7 +1,22 @@
 import type { Pet } from "./model";
+export function noticeHeading(p: Pet) {
+  return p.notice === "found"
+    ? "FOUND PET"
+    : p.notice === "reunited"
+      ? "BACK HOME"
+      : "MISSING PET";
+}
+export function filePrefix(p: Pet) {
+  return p.notice === "found"
+    ? "found-pet"
+    : p.notice === "reunited"
+      ? "reunited-pet"
+      : "missing-pet";
+}
 export function posterData(p: Pet) {
   return {
-    name: p.name,
+    name:
+      p.name || (p.notice === "found" ? `Found ${p.type.toLowerCase()}` : ""),
     description: [p.color, p.breed || p.type, p.size]
       .filter(Boolean)
       .join(" · "),
@@ -15,14 +30,18 @@ export function posterData(p: Pet) {
       : "Date not entered",
     features: p.features,
     additional: p.additional,
-    contacts: [
-      p.publishName ? p.contactName : "",
-      p.publishEmail ? p.email : "",
-      p.publishPhone ? p.phone : "",
-    ].filter(Boolean),
+    contacts: (p.notice === "reunited"
+      ? []
+      : [
+          p.publishName ? p.contactName : "",
+          p.publishEmail ? p.email : "",
+          p.publishPhone ? p.phone : "",
+        ]
+    ).filter(Boolean),
   };
 }
 export function contactAction(p: Pet) {
+  if (p.notice === "reunited") return "";
   return p.preferred === "phone" && p.publishPhone && p.phone
     ? `tel:${p.phone.replace(/[^+\d]/g, "")}`
     : p.publishEmail && p.email
@@ -31,7 +50,11 @@ export function contactAction(p: Pet) {
 }
 export function caption(p: Pet) {
   const d = posterData(p);
+  if (p.notice === "reunited")
+    return `${d.name} is back home!\n\nThank you to everyone who shared, searched, and helped. Please update or remove earlier missing-pet posts and posters.\n${d.additional ? "\n" + d.additional + "\n" : ""}\n#Reunited #PetsBackHome`;
   const hashtag = p.type === "Other" ? "Pet" : p.type.replace(/\s+/g, "");
+  if (p.notice === "found")
+    return `FOUND ${p.type.toUpperCase()}${p.name ? ": " + p.name : ""}\n\nFound near: ${d.location}\n${d.date}\n\n${d.description}. ${d.features}${d.additional ? "\n" + d.additional : ""}\n\nIs this your pet? Contact ${d.contacts.join(" or ")}. Please be prepared to provide proof of ownership.\nPlease share with your local community.\n\n#FoundPet #Found${hashtag}`;
   return `MISSING ${p.type.toUpperCase()}: ${d.name}\n\nLast seen: ${d.location}\n${d.date}\n\n${d.description}. ${d.features}${d.additional ? "\n" + d.additional : ""}\n\nIf you see ${d.name}, please do not chase. Note the location and contact ${d.contacts.join(" or ")}.\nPlease share with your local community. Thank you for helping bring ${d.name} home.\n\n#MissingPet #Lost${hashtag}`;
 }
 export const checklist = [

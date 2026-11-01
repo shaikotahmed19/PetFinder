@@ -12,7 +12,7 @@ export interface MetricsEnv {
   ADMIN_TOKEN: string;
   mode: "local" | "production";
 }
-const kinds = ["pdf", "poster", "square", "story"];
+const kinds = ["pdf", "poster", "square", "story", "kit"];
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
     status,

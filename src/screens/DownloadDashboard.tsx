@@ -111,6 +111,7 @@ export default function DownloadDashboard() {
               ["poster", "Poster PNG"],
               ["square", "Square image"],
               ["story", "Story image"],
+              ["kit", "Complete ZIP kit"],
             ].map(([kind, label]) => (
               <article key={kind} className="panel">
                 <span>{label}</span>

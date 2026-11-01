@@ -1,7 +1,7 @@
 import QRCode from "qrcode";
 
 import type { Pet, Settings } from "../features/model";
-import { posterData, contactAction } from "../features/content";
+import { posterData, contactAction, noticeHeading } from "../features/content";
 import { loadImage, download } from "./image";
 export type Output = "poster" | "square" | "story";
 export async function renderPoster(
@@ -10,6 +10,9 @@ export async function renderPoster(
   s: Settings,
   output: Output = "poster",
 ) {
+  const reunited = p.notice === "reunited";
+  const found = p.notice === "found";
+  s = { ...s, qr: s.qr && !reunited };
   const w = output === "poster" ? 1600 : 1080,
     h =
       output === "square"
@@ -30,7 +33,13 @@ export async function renderPoster(
     inner = 1080 - pad * 2;
   const urgent = s.template === "urgent";
   const ink = "#163f38",
-    accent = urgent ? "#b83e2f" : ink;
+    accent = urgent
+      ? reunited
+        ? "#36715b"
+        : found
+          ? "#285c79"
+          : "#b83e2f"
+      : ink;
   const d = posterData(p);
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, 1080, H);
@@ -39,7 +48,7 @@ export async function renderPoster(
   ctx.fillStyle = "white";
   ctx.font = "900 76px Arial";
   ctx.textAlign = "center";
-  ctx.fillText("MISSING PET", 540, 99);
+  ctx.fillText(noticeHeading(p), 540, 99);
   ctx.textAlign = "left";
   let y = 176;
   function lines(text: string, size: number, bold = false, maxWidth = inner) {
@@ -71,10 +80,15 @@ export async function renderPoster(
   const compact = output === "square";
   const size = compact ? 26 : 30;
   const nameLines = lines(d.name, compact ? 52 : 68, true);
-  const descriptionLines = lines(d.description, size);
-  const locationLines = lines("Last seen: " + d.location, size, true);
-  const dateLines = lines(d.date, size);
-  const featureLines = lines(d.features, size);
+  const descriptionLines = lines(
+    reunited ? "Safe at home. Thank you for helping." : d.description,
+    size,
+  );
+  const locationLines = reunited
+    ? []
+    : lines((found ? "Found near: " : "Last seen: ") + d.location, size, true);
+  const dateLines = reunited ? [] : lines(d.date, size);
+  const featureLines = reunited ? [] : lines(d.features, size);
   const additionalLines = d.additional ? lines(d.additional, size) : [];
   const contacts = d.contacts.flatMap((t) =>
     lines(t, compact ? 30 : 40, true, s.qr ? inner - 180 : inner),
@@ -138,7 +152,17 @@ export async function renderPoster(
   write(featureLines, size);
   write(additionalLines, size);
   ctx.fillStyle = accent;
-  write(["SEEN THEM? PLEASE GET IN TOUCH."], compact ? 25 : 30, true);
+  write(
+    [
+      reunited
+        ? "A COMMUNITY THAT CARES. THANK YOU."
+        : found
+          ? "IS THIS YOUR PET? PLEASE GET IN TOUCH."
+          : "SEEN THEM? PLEASE GET IN TOUCH.",
+    ],
+    compact ? 23 : 28,
+    true,
+  );
   ctx.fillStyle = ink;
   const contactY = ty;
   write(contacts, compact ? 30 : 40, true);
@@ -162,23 +186,38 @@ export async function renderPoster(
   ctx.font = "19px Arial";
   ctx.textAlign = "center";
   ctx.fillText(
-    "Please do not chase. Note the location and contact the owner.",
+    reunited
+      ? "Please update earlier posts and remove missing-pet posters."
+      : found
+        ? "Please provide proof of ownership when getting in touch."
+        : "Please do not chase. Note the location and contact the owner.",
     540,
     H - 22,
   );
   return c;
 }
-export async function exportImage(canvas: HTMLCanvasElement, name: string) {
+export async function imageBlob(canvas: HTMLCanvasElement) {
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(new Error("Image export failed."))),
       "image/png",
     ),
   );
+  return blob;
+}
+export async function exportImage(canvas: HTMLCanvasElement, name: string) {
+  const blob = await imageBlob(canvas);
   download(blob, name);
   return blob;
 }
 export async function exportPDF(
+  canvas: HTMLCanvasElement,
+  paper: Settings["paper"],
+  name = "missing-pet-poster.pdf",
+) {
+  download(await pdfBlob(canvas, paper), name);
+}
+export async function pdfBlob(
   canvas: HTMLCanvasElement,
   paper: Settings["paper"],
 ) {
@@ -196,5 +235,5 @@ export async function exportPDF(
     pdf.internal.pageSize.getWidth(),
     pdf.internal.pageSize.getHeight(),
   );
-  download(pdf.output("blob"), "missing-pet-poster.pdf");
+  return pdf.output("blob");
 }

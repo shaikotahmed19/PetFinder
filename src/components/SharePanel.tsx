@@ -8,7 +8,7 @@ import {
   Mail,
 } from "lucide-react";
 import { petSchema, type Pet, type Settings } from "../features/model";
-import { caption } from "../features/content";
+import { caption, noticeHeading, filePrefix } from "../features/content";
 import { renderPoster, type Output } from "../lib/export";
 import { download } from "../lib/image";
 export function textShareLink(
@@ -19,7 +19,7 @@ export function textShareLink(
     ? `https://wa.me/?text=${encodeURIComponent(text)}`
     : platform === "x"
       ? `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`
-      : `mailto:?subject=${encodeURIComponent("Help bring my missing pet home")}&body=${encodeURIComponent(text)}`;
+      : `mailto:?subject=${encodeURIComponent("Pet notice")}&body=${encodeURIComponent(text)}`;
 }
 export default function SharePanel({
   pet,
@@ -69,9 +69,13 @@ export default function SharePanel({
           if (active)
             setPrepared({
               key,
-              file: new File([blob], `missing-pet-${data.format}.png`, {
-                type: "image/png",
-              }),
+              file: new File(
+                [blob],
+                `${filePrefix(data.pet)}-${data.format}.png`,
+                {
+                  type: "image/png",
+                },
+              ),
             });
         })
         .catch(() => {
@@ -88,9 +92,7 @@ export default function SharePanel({
   function check() {
     if (!valid) {
       onInvalid();
-      setMessage(
-        "Complete the pet details and choose a valid public contact first.",
-      );
+      setMessage("Complete the pet details before sharing.");
       return false;
     }
     return true;
@@ -112,7 +114,7 @@ export default function SharePanel({
       navigator
         .share({
           files: [file],
-          title: `Missing pet: ${pet.name}`,
+          title: `${noticeHeading(pet)}: ${pet.name || pet.type}`,
           text: caption(pet),
         })
         .catch(handleError);
@@ -239,7 +241,7 @@ export default function SharePanel({
                 navigator
                   .share({
                     text: caption(pet),
-                    title: `Missing pet: ${pet.name}`,
+                    title: `${noticeHeading(pet)}: ${pet.name || pet.type}`,
                   })
                   .catch(handleError);
             }}

@@ -44,6 +44,24 @@ export function localMetrics(): Plugin {
       db.exec(
         readFileSync(resolve("server/migrations/0001_downloads.sql"), "utf8"),
       );
+      const version = db.prepare("PRAGMA user_version").get() as {
+        user_version: number;
+      };
+      if (version.user_version < 2) {
+        db.exec("BEGIN");
+        try {
+          db.exec(
+            readFileSync(
+              resolve("server/migrations/0002_kit_downloads.sql"),
+              "utf8",
+            ),
+          );
+          db.exec("PRAGMA user_version = 2; COMMIT");
+        } catch (error) {
+          db.exec("ROLLBACK");
+          throw error;
+        }
+      }
       const store = wrapSQLite(db);
       server.httpServer?.once("close", () => db.close());
       server.middlewares.use(async (req, res, next) => {

@@ -33,11 +33,14 @@ A plain static deployment of `dist` continues to support poster creation, downlo
 ## What is counted
 
 - PDF, poster PNG, square PNG, and story PNG download actions.
+- Complete ZIP kits count as one download (kind `kit`), not one event per file inside. Lost, found, and reunited exports are included. Sample previews never send download events.
 - Repeated downloads count separately. Retrying the same random event ID does not count twice.
 - Previews, JSON backups, and native share-sheet transfers are excluded.
 - The browser can observe a download starting, not whether a person saved it to disk. Counts are **downloads started**, not unique people, unique pets, or successful reunions.
 - Offline requests and browser/network blocking can prevent a count. No offline queue or cross-device visitor identifier is created.
 - Counters cannot prove a real person downloaded a file. Origin checks, payload validation, deduplication, and 30 requests per minute per connection reduce accidental duplicates and basic abuse; they are not a fraud-proof measurement system.
+
+The `0002_kit_downloads.sql` migration preserves existing downloads and adds the ZIP kind. Apply all D1 migrations before deploying this version; the local development server applies it once automatically.
 
 ## Data and access
 

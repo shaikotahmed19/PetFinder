@@ -1,0 +1,209 @@
+.notice-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+.notice-switch button,
+.sample-formats button {
+  min-height: 44px;
+  border: 1px solid #cbd7cb;
+  border-radius: 8px;
+  background: #f8faf5;
+  color: #375447;
+  padding: 12px 10px;
+  font-size: 14px;
+  text-align: left;
+}
+.notice-switch button strong {
+  display: block;
+  font-weight: 650;
+}
+.notice-switch button span {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 5px;
+  color: #52665a;
+}
+.notice-switch button[aria-pressed="true"],
+.sample-formats button[aria-pressed="true"] {
+  background: #e9f0e5;
+  border-color: #527b62;
+  box-shadow: inset 0 0 0 1px #527b62;
+}
+.quick-start .eyebrow {
+  margin-bottom: 10px;
+}
+.quick-start .helper {
+  margin-bottom: 0;
+}
+.extra-details {
+  border-top: 1px solid #dce4d7;
+  margin-top: 22px;
+  padding-top: 18px;
+}
+.extra-details summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 30px;
+}
+.extra-details summary span {
+  font-weight: 400;
+  color: #52665a;
+}
+.extra-details[open] summary {
+  margin-bottom: 14px;
+}
+.kit-download {
+  margin: 22px 0 18px;
+}
+.kit-download > .button {
+  padding: 16px;
+}
+.kit-download > .helper {
+  margin: 10px 0 0;
+}
+.sample-demo-link {
+  margin-top: 16px;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sample-demo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 48px;
+  padding: 36px;
+  margin-bottom: 45px;
+  border: 1px solid #dce4d7;
+  border-radius: 18px;
+  background: #f3f5ee;
+  scroll-margin-top: 24px;
+}
+.sample-demo h2 {
+  font-size: clamp(26px, 3vw, 38px);
+}
+.sample-demo-copy > p {
+  font-size: 15px;
+}
+.sample-demo .sample-disclaimer {
+  font-size: 12px;
+}
+.sample-demo-preview {
+  position: relative;
+  min-width: 0;
+  padding: 16px;
+  background: #e3e9dc;
+  border-radius: 12px;
+}
+.sample-demo-preview .poster-canvas {
+  display: block;
+  width: 100%;
+  height: 510px;
+  object-fit: contain;
+}
+.sample-formats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.sample-formats button {
+  flex: 1;
+  font-size: 12px;
+  text-align: center;
+  padding: 8px;
+}
+.sample-badge {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-align: center;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+.sample-caption-details {
+  margin: 20px 0;
+  font-size: 14px;
+}
+.sample-caption-details summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.sample-caption-details p {
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+[data-theme="dark"] .notice-switch button,
+[data-theme="dark"] .sample-formats button {
+  background: #28362d;
+  color: #dce5dc;
+  border-color: #59695e;
+}
+[data-theme="dark"] .notice-switch button span,
+[data-theme="dark"] .extra-details summary span {
+  color: #bdc8bf;
+}
+[data-theme="dark"] .notice-switch button[aria-pressed="true"],
+[data-theme="dark"] .sample-formats button[aria-pressed="true"] {
+  background: #3a5142;
+  border-color: #99b6a1;
+  box-shadow: inset 0 0 0 1px #99b6a1;
+}
+[data-theme="dark"] .extra-details {
+  border-color: #46554b;
+}
+[data-theme="dark"] .sample-demo {
+  background: #29312d;
+  border-color: #46554b;
+}
+[data-theme="dark"] .sample-demo-preview {
+  background: #354238;
+}
+@media (max-width: 760px) {
+  .sample-demo {
+    grid-template-columns: 1fr;
+    padding: 22px;
+    gap: 24px;
+  }
+  .sample-demo-preview .poster-canvas {
+    height: 420px;
+  }
+}
+@media (max-width: 480px) {
+  .notice-switch {
+    grid-template-columns: 1fr;
+  }
+  .notice-switch button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+  }
+  .notice-switch button span {
+    margin: 0;
+    font-size: 11px;
+    text-align: right;
+  }
+  .sample-demo .notice-switch {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sample-demo .notice-switch button {
+    display: block;
+    text-align: center;
+    padding: 10px 5px;
+  }
+  .sample-demo {
+    padding: 16px;
+  }
+}
+.template-swatch.urgent.notice-found {
+  background: #285c79;
+}
+.template-swatch.urgent.notice-reunited {
+  background: #36715b;
+}

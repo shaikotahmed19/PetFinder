@@ -1,5 +1,7 @@
 import AppLink from "../components/AppLink";
 import DownloadCounter from "../components/DownloadCounter";
+import { useState } from "react";
+import SampleDemo from "../components/SampleDemo";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -14,6 +16,7 @@ import {
 } from "lucide-react";
 import type { View } from "../features/navigation";
 export default function Home({ navigate }: { navigate: (view: View) => void }) {
+  const [demo, setDemo] = useState(false);
   return (
     <>
       <section className="hero shell">
@@ -35,8 +38,8 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
             </span>
           </h1>
           <p className="hero-description">
-            Create a missing pet poster, share it with your community, and
-            follow a simple recovery checklist.
+            Turn one set of details into a print poster, social images and a
+            ready-to-share caption. Free, private and made in your browser.
           </p>
           <div className="hero-actions">
             <AppLink className="button" view="create" navigate={navigate}>
@@ -50,6 +53,19 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
               What To Do Right Now <ArrowUpRight size={17} />
             </AppLink>
           </div>
+          <button
+            className="text-button sample-demo-link"
+            onClick={() => {
+              setDemo(true);
+              requestAnimationFrame(() =>
+                document
+                  .getElementById("sample-demo")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+              );
+            }}
+          >
+            Try a sample kit <ArrowRight size={16} />
+          </button>
           <div className="hero-reassurance">
             <span>
               <Check size={15} /> No registration
@@ -154,6 +170,7 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
           <span className="art-caption">Made with care. Shared with hope.</span>
         </div>
       </section>
+      {demo && <SampleDemo onCreate={() => navigate("create")} />}
       <section className="benefits shell" aria-label="Your recovery toolkit">
         <article>
           <span className="benefit-icon">

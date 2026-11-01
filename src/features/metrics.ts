@@ -1,6 +1,7 @@
-export type DownloadKind = "pdf" | "poster" | "square" | "story";
+export type DownloadKind = "pdf" | "poster" | "square" | "story" | "kit";
 export function downloadKind(name: string): DownloadKind | null {
-  if (!name.startsWith("missing-pet-")) return null;
+  if (!/^(missing|found|reunited)-pet-/.test(name)) return null;
+  if (name.endsWith("-kit.zip")) return "kit";
   if (name.endsWith(".pdf")) return "pdf";
   if (name.endsWith(".png")) {
     if (name.includes("-square")) return "square";

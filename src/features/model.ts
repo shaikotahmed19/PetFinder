@@ -4,6 +4,7 @@ import { petTypes } from "./petTypes";
 const text = (max = 120) =>
   z.string().trim().max(max, `Please use ${max} characters or fewer.`);
 export const draftSchema = z.object({
+  notice: z.enum(["lost", "found", "reunited"]).optional(),
   name: text(60),
   type: z.enum(petTypes),
   breed: text(80),
@@ -36,15 +37,13 @@ export const draftSchema = z.object({
   publishName: z.boolean(),
 });
 export const petSchema = draftSchema.superRefine((d, ctx) => {
-  for (const field of [
-    "name",
-    "color",
-    "features",
-    "date",
-    "area",
-    "city",
-    "country",
-  ] as const)
+  const reunited = d.notice === "reunited";
+  const required: (keyof typeof d)[] = reunited
+    ? ["name"]
+    : d.notice === "found"
+      ? ["date", "area", "city", "country"]
+      : ["name", "date", "area", "city", "country"];
+  for (const field of required)
     if (!d[field])
       ctx.addIssue({
         code: "custom",
@@ -52,6 +51,7 @@ export const petSchema = draftSchema.superRefine((d, ctx) => {
         message: "Please fill in this field.",
       });
   if (
+    !reunited &&
     d.date &&
     (!/^\d{4}-\d{2}-\d{2}$/.test(d.date) ||
       !Number.isFinite(Date.parse(d.date)) ||
@@ -63,13 +63,13 @@ export const petSchema = draftSchema.superRefine((d, ctx) => {
       path: ["date"],
       message: "Choose a valid date, today or earlier.",
     });
-  if (d.email && !z.email().safeParse(d.email).success)
+  if (!reunited && d.email && !z.email().safeParse(d.email).success)
     ctx.addIssue({
       code: "custom",
       path: ["email"],
       message: "Enter a valid email address.",
     });
-  if (d.phone && !validPhone(d.phone))
+  if (!reunited && d.phone && !validPhone(d.phone))
     ctx.addIssue({
       code: "custom",
       path: ["phone"],
@@ -77,6 +77,7 @@ export const petSchema = draftSchema.superRefine((d, ctx) => {
         "Enter a valid phone number (7–15 digits, with country code if needed).",
     });
   if (
+    !reunited &&
     !(d.publishEmail && z.email().safeParse(d.email).success) &&
     !(d.publishPhone && validPhone(d.phone))
   )
@@ -86,9 +87,10 @@ export const petSchema = draftSchema.superRefine((d, ctx) => {
       message: "Choose at least one valid contact detail to publish.",
     });
   if (
-    (d.preferred === "email" &&
+    !reunited &&
+    ((d.preferred === "email" &&
       !(d.publishEmail && z.email().safeParse(d.email).success)) ||
-    (d.preferred === "phone" && !(d.publishPhone && validPhone(d.phone)))
+      (d.preferred === "phone" && !(d.publishPhone && validPhone(d.phone))))
   )
     ctx.addIssue({
       code: "custom",
@@ -107,6 +109,7 @@ export function localDate() {
 }
 export type Pet = z.infer<typeof draftSchema>;
 export const emptyPet: Pet = {
+  notice: "lost",
   name: "",
   type: "Dog",
   breed: "",

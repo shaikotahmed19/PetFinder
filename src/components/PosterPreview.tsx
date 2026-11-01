@@ -1,21 +1,24 @@
 import { useEffect, useRef, useState } from "react";
-import { renderPoster } from "../lib/export";
+import { renderPoster, type Output } from "../lib/export";
+import { noticeHeading } from "../features/content";
 import type { Pet, Settings } from "../features/model";
 export default function PosterPreview({
   pet,
   photo,
   settings,
+  output = "poster",
 }: {
   pet: Pet;
   photo: string | null;
   settings: Settings;
+  output?: Output;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
     if (!photo) return;
-    renderPoster(pet, photo, settings)
+    renderPoster(pet, photo, settings, output)
       .then((c) => {
         if (active && ref.current) {
           ref.current.width = c.width;
@@ -31,20 +34,20 @@ export default function PosterPreview({
     return () => {
       active = false;
     };
-  }, [pet, photo, settings]);
+  }, [pet, photo, settings, output]);
   return photo ? (
     <>
       <canvas
         className="poster-canvas"
         ref={ref}
         role="img"
-        aria-label={`Missing pet poster preview for ${pet.name || "your pet"}`}
+        aria-label={`${noticeHeading(pet)} preview for ${pet.name || "your pet"}`}
       />
       {error && <p role="alert">{error}</p>}
     </>
   ) : (
     <div className="blank-poster">
-      <span>MISSING PET</span>
+      <span>{noticeHeading(pet)}</span>
       <div className="photo-placeholder">
         Your pet’s photo
         <br />

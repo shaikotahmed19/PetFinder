@@ -31,6 +31,7 @@ export default function LocationPickers({
   kind: "date" | "time" | "country";
 }) {
   const value = form.watch(kind);
+  const found = form.watch("notice") === "found";
   const selectedCountry = countries.find((c) => c.name === value);
   const [suggestion] = useState(() => detectCountry());
   const [open, setOpen] = useState(false);
@@ -75,7 +76,9 @@ export default function LocationPickers({
   };
   const label =
     kind === "date"
-      ? "Last seen date"
+      ? found
+        ? "Date found"
+        : "Last seen date"
       : kind === "time"
         ? "Approximate time"
         : "Country";
@@ -144,7 +147,9 @@ export default function LocationPickers({
             </select>
           </div>
           <div className="picker-hint">
-            Local time where your pet was last seen.
+            {found
+              ? "Local time where the pet was found."
+              : "Local time where your pet was last seen."}
             {value && (
               <button type="button" onClick={() => update("")}>
                 Clear
@@ -377,7 +382,9 @@ export default function LocationPickers({
             {suggestion.name}
           </button>
           <span>
-            Based on browser settings. Confirm where your pet was last seen.
+            {found
+              ? "Based on browser settings. Confirm where the pet was found."
+              : "Based on browser settings. Confirm where your pet was last seen."}
           </span>
         </p>
       )}

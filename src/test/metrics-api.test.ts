@@ -35,6 +35,14 @@ it("stores a valid event once and returns real public counts", async () => {
   );
   expect(await result.json()).toEqual({ total: 1, mode: "local" });
 });
+it("preserves existing metrics during the kit migration and counts a ZIP once", async () => {
+  await post(event);
+  db.exec(readFileSync("server/migrations/0002_kit_downloads.sql", "utf8"));
+  const kit = { id: "22345678-1234-4123-8123-123456789012", kind: "kit" };
+  expect((await post(kit)).status).toBe(202);
+  await post(kit);
+  expect(db.prepare("SELECT COUNT(*) AS n FROM downloads").get()?.n).toBe(2);
+});
 it("does not accept pet information or foreign origins", async () => {
   expect((await post({ ...event, email: "private@example.com" })).status).toBe(
     400,

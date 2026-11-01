@@ -34,7 +34,13 @@ import {
   type Pet,
   type Saved,
 } from "./features/model";
-import { caption, checklist, toggleChecked } from "./features/content";
+import {
+  caption,
+  checklist,
+  toggleChecked,
+  noticeHeading,
+  filePrefix,
+} from "./features/content";
 import { loadDraft, saveDraft, deleteDraft } from "./lib/storage";
 import { processPhoto, download, validateRestoredPhoto } from "./lib/image";
 import {
@@ -72,6 +78,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
   const [status, setStatus] = useState("");
   const [storageStatus, setStorageStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [kitProgress, setKitProgress] = useState("");
   const [generated, setGenerated] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [captionFallback, setCaptionFallback] = useState(false);
@@ -145,7 +152,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
       setBusy(false);
     }
   }
-  async function output(type: Output | "pdf") {
+  async function output(type: Output | "pdf" | "kit") {
     await run(async () => {
       if (!(await form.trigger())) {
         setStatus("Please check the highlighted fields in your pet details.");
@@ -156,14 +163,43 @@ export default function App({ initialView }: { initialView?: View } = {}) {
         setStatus("Please add a pet photo before exporting.");
         return;
       }
+      if (type === "kit") {
+        try {
+          const { createKit } = await import("./lib/kit");
+          download(
+            await createKit(
+              form.getValues(),
+              state.photo,
+              state.settings,
+              setKitProgress,
+            ),
+            `${filePrefix(form.getValues())}-kit.zip`,
+          );
+          setStatus(
+            "Your complete kit is ready. Check your downloads for the ZIP file.",
+          );
+        } finally {
+          setKitProgress("");
+        }
+        return;
+      }
       const canvas = await renderPoster(
         form.getValues(),
         state.photo,
         state.settings,
         type === "pdf" ? "poster" : type,
       );
-      if (type === "pdf") await exportPDF(canvas, state.settings.paper);
-      else await exportImage(canvas, `missing-pet-${type}.png`);
+      if (type === "pdf")
+        await exportPDF(
+          canvas,
+          state.settings.paper,
+          `${filePrefix(form.getValues())}-poster.pdf`,
+        );
+      else
+        await exportImage(
+          canvas,
+          `${filePrefix(form.getValues())}-${type}.png`,
+        );
       setStatus("Your file is ready. Check your downloads.");
     });
   }
@@ -260,9 +296,16 @@ export default function App({ initialView }: { initialView?: View } = {}) {
           <section className="shell workspace">
             <div className="page-heading">
               <div className="eyebrow">YOUR FIRST STEP TOWARD HOME</div>
-              <h1>Let’s make their poster.</h1>
+              <h1>
+                {pet.notice === "reunited"
+                  ? "Let’s share the good news."
+                  : pet.notice === "found"
+                    ? "Let’s help them find their family."
+                    : "Let’s make their poster."}
+              </h1>
               <p>
-                A clear photo and a few details can make all the difference.
+                Start with a photo and the essentials. Add extra details
+                whenever you need them.
               </p>
               <span className="save-status">
                 <LockKeyhole size={14} />
@@ -281,7 +324,9 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                       return;
                     }
                     setGenerated(true);
-                    setStatus("Your poster is ready. Choose a download below.");
+                    setStatus(
+                      "Your kit is ready. Download everything together or choose an individual file.",
+                    );
                     document
                       .getElementById("export-panel")
                       ?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -290,6 +335,40 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                 )}
               >
                 <fieldset disabled={!ready || busy}>
+                  <section className="panel quick-start">
+                    <div className="eyebrow">
+                      QUICK CREATE · NO ACCOUNT NEEDED
+                    </div>
+                    <h2>What would you like to make?</h2>
+                    <div className="notice-switch" aria-label="Notice type">
+                      {(
+                        [
+                          ["lost", "Lost pet", "Help bring them home"],
+                          ["found", "Found pet", "Help find their family"],
+                          ["reunited", "Reunited", "Share a thank-you card"],
+                        ] as const
+                      ).map(([value, title, hint]) => (
+                        <button
+                          type="button"
+                          key={value}
+                          aria-pressed={(pet.notice || "lost") === value}
+                          onClick={() => {
+                            form.setValue("notice", value, {
+                              shouldDirty: true,
+                            });
+                            form.clearErrors();
+                          }}
+                        >
+                          <strong>{title}</strong>
+                          <span>{hint}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="helper">
+                      Everything is created in this browser. You decide what to
+                      download and share.
+                    </p>
+                  </section>
                   <section className="panel">
                     <div className="section-title">
                       <span>01</span>
@@ -405,125 +484,167 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                     <div className="form-grid">
                       {field("name", "Pet name", {
                         max: 60,
-                        placeholder: "e.g. Charlie",
+                        optional: pet.notice === "found",
+                        placeholder:
+                          pet.notice === "found" ? "If known" : "e.g. Charlie",
                       })}
                       <PetTypePicker form={form} />
-                      {field("breed", "Breed", { optional: true, max: 80 })}
-                      {field("color", "Primary color", { max: 80 })}
-                      {field("size", "Size", {
-                        optional: true,
-                        max: 40,
-                        placeholder: "e.g. Medium, about 30 lb",
-                      })}
-                      {field("features", "Distinguishing features", {
-                        wide: true,
-                        placeholder:
-                          "e.g. White paws, red collar, one floppy ear",
-                      })}
-                      {field("additional", "Additional helpful information", {
-                        wide: true,
-                        optional: true,
-                        placeholder:
-                          "e.g. Nervous around strangers. Please do not chase.",
-                      })}
                     </div>
-                  </section>
-                  <section className="panel">
-                    <div className="section-title">
-                      <span>03</span>
-                      <div>
-                        <h2>Where were they last seen?</h2>
-                        <p>
-                          A general area is enough. Don’t include your home
-                          address.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="form-grid">
-                      <LocationPickers form={form} kind="date" />
-                      <LocationPickers form={form} kind="time" />
-                      {field("area", "Neighborhood or area", {
-                        wide: true,
-                        max: 120,
-                      })}
-                      {field("city", "City", { max: 80 })}
-                      {field("region", "State / region", {
-                        optional: true,
-                        max: 80,
-                      })}
-                      <LocationPickers form={form} kind="country" />
-                    </div>
-                  </section>
-                  <section className="panel">
-                    <div className="section-title">
-                      <span>04</span>
-                      <div>
-                        <h2>A safe way to reach you</h2>
-                        <p>
-                          Choose only the details you are comfortable making
-                          public.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="notice">
-                      <ShieldCheck size={20} />
-                      <span>
-                        Selected details will be visible on posters, social
-                        images, and captions. Use a contact method you feel safe
-                        sharing.
-                      </span>
-                    </div>
-                    <div className="form-grid">
-                      {field("contactName", "Contact name", {
-                        optional: true,
-                        max: 60,
-                      })}
-                      {field("email", "Contact email", {
-                        type: "email",
-                        optional: true,
-                        max: 150,
-                      })}
-                      {field("phone", "Contact phone", {
-                        type: "tel",
-                        optional: true,
-                        max: 40,
-                      })}
-                      <div className="field">
-                        <label htmlFor="preferred">
-                          Preferred contact method
-                        </label>
-                        <select id="preferred" {...form.register("preferred")}>
-                          <option value="email">Email</option>
-                          <option value="phone">Phone</option>
-                        </select>
-                        {form.formState.errors.preferred && (
-                          <small className="error" role="alert">
-                            {form.formState.errors.preferred.message}
-                          </small>
+                    <details className="extra-details">
+                      <summary>
+                        {pet.notice === "reunited"
+                          ? "Add a personal message"
+                          : "Add identifying details"}{" "}
+                        <span>(optional)</span>
+                      </summary>
+                      <p className="helper">
+                        {pet.notice === "reunited"
+                          ? "Thank the people who helped bring them home."
+                          : "Useful for recognising a pet. For found pets, keep a few identifying details private to verify ownership."}
+                      </p>
+                      <div className="form-grid">
+                        {pet.notice !== "reunited" && (
+                          <>
+                            {field("breed", "Breed", {
+                              optional: true,
+                              max: 80,
+                            })}
+                            {field("color", "Primary color", {
+                              optional: true,
+                              max: 80,
+                            })}
+                            {field("size", "Size", {
+                              optional: true,
+                              max: 40,
+                              placeholder: "e.g. Medium, about 30 lb",
+                            })}
+                            {field("features", "Distinguishing features", {
+                              optional: true,
+                              wide: true,
+                              placeholder: "e.g. White paws, red collar",
+                            })}
+                          </>
+                        )}
+                        {field(
+                          "additional",
+                          pet.notice === "reunited"
+                            ? "Your thank-you message"
+                            : "Additional helpful information",
+                          { optional: true, wide: true, max: 250 },
                         )}
                       </div>
-                    </div>
-                    <div className="checkboxes">
-                      {(
-                        [
-                          ["publishEmail", "Include my email"],
-                          ["publishPhone", "Include my phone"],
-                          ["publishName", "Include my contact name"],
-                        ] as const
-                      ).map(([key, label]) => (
-                        <label key={key}>
-                          <input type="checkbox" {...form.register(key)} />
-                          {label}
-                        </label>
-                      ))}
-                    </div>
-                    <p className="helper">
-                      At least one valid email or phone number must be selected
-                      for publication.
-                    </p>
+                    </details>
                   </section>
+                  {pet.notice !== "reunited" && (
+                    <>
+                      <section className="panel">
+                        <div className="section-title">
+                          <span>03</span>
+                          <div>
+                            <h2>
+                              {pet.notice === "found"
+                                ? "Where were they found?"
+                                : "Where were they last seen?"}
+                            </h2>
+                            <p>
+                              A general area is enough. Don’t include your home
+                              address.
+                            </p>
+                          </div>
+                        </div>
+                        <div className="form-grid">
+                          <LocationPickers form={form} kind="date" />
+                          <LocationPickers form={form} kind="time" />
+                          {field("area", "Neighborhood or area", {
+                            wide: true,
+                            max: 120,
+                          })}
+                          {field("city", "City", { max: 80 })}
+                          {field("region", "State / region", {
+                            optional: true,
+                            max: 80,
+                          })}
+                          <LocationPickers form={form} kind="country" />
+                        </div>
+                      </section>
+                      <section className="panel">
+                        <div className="section-title">
+                          <span>04</span>
+                          <div>
+                            <h2>A safe way to reach you</h2>
+                            <p>
+                              Choose only the details you are comfortable making
+                              public.
+                            </p>
+                          </div>
+                        </div>
+                        <div className="notice">
+                          <ShieldCheck size={20} />
+                          <span>
+                            Selected details will be visible on posters, social
+                            images, and captions. Use a contact method you feel
+                            safe sharing.
+                          </span>
+                        </div>
+                        <div className="form-grid">
+                          {field("contactName", "Contact name", {
+                            optional: true,
+                            max: 60,
+                          })}
+                          {field("email", "Contact email", {
+                            type: "email",
+                            optional: true,
+                            max: 150,
+                          })}
+                          {field("phone", "Contact phone", {
+                            type: "tel",
+                            optional: true,
+                            max: 40,
+                          })}
+                          <div className="field">
+                            <label htmlFor="preferred">
+                              Preferred contact method
+                            </label>
+                            <select
+                              id="preferred"
+                              {...form.register("preferred")}
+                            >
+                              <option value="email">Email</option>
+                              <option value="phone">Phone</option>
+                            </select>
+                            {form.formState.errors.preferred && (
+                              <small className="error" role="alert">
+                                {form.formState.errors.preferred.message}
+                              </small>
+                            )}
+                          </div>
+                        </div>
+                        <div className="checkboxes">
+                          {(
+                            [
+                              ["publishEmail", "Include my email"],
+                              ["publishPhone", "Include my phone"],
+                              ["publishName", "Include my contact name"],
+                            ] as const
+                          ).map(([key, label]) => (
+                            <label key={key}>
+                              <input type="checkbox" {...form.register(key)} />
+                              {label}
+                            </label>
+                          ))}
+                        </div>
+                        <p className="helper">
+                          At least one valid email or phone number must be
+                          selected for publication.
+                        </p>
+                      </section>
+                    </>
+                  )}
                   <button className="button full" type="submit">
-                    <Sparkles size={18} /> Preview my finished poster{" "}
+                    <Sparkles size={18} />{" "}
+                    {pet.notice === "reunited"
+                      ? "Preview my thank-you card"
+                      : "Preview my finished poster"}{" "}
                     <ArrowRight size={18} />
                   </button>
                   <p className="helper center">
@@ -534,7 +655,11 @@ export default function App({ initialView }: { initialView?: View } = {}) {
               <aside className="preview-column">
                 <div className="sticky-preview">
                   <div className="preview-heading">
-                    <h2>Your poster, coming together</h2>
+                    <h2>
+                      {pet.notice === "reunited"
+                        ? "Your card, coming together"
+                        : "Your poster, coming together"}
+                    </h2>
                     <span>LIVE PREVIEW</span>
                   </div>
                   <div className="poster-frame">
@@ -545,7 +670,11 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                     />
                   </div>
                   <section className="panel export-panel" id="export-panel">
-                    <h2>Make it yours</h2>
+                    <h2>Your complete kit</h2>
+                    <p>
+                      Print, post and share. One download includes all four
+                      formats and your caption.
+                    </p>
                     <div className="template-options">
                       {(["urgent", "clean"] as const).map((t) => (
                         <button
@@ -558,8 +687,10 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                           }
                           onClick={() => updateSettings({ template: t })}
                         >
-                          <span className={`template-swatch ${t}`}>
-                            MISSING PET
+                          <span
+                            className={`template-swatch ${t} notice-${pet.notice || "lost"}`}
+                          >
+                            {noticeHeading(pet)}
                           </span>
                           <strong>
                             {t === "urgent"
@@ -584,23 +715,46 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                         <option value="letter">US Letter · 8.5 × 11 in</option>
                       </select>
                     </label>
-                    <label className="check-label">
-                      <input
-                        type="checkbox"
-                        checked={state.settings.qr}
-                        onChange={(e) =>
-                          updateSettings({ qr: e.target.checked })
-                        }
-                      />
-                      Add a contact QR code
-                    </label>
-                    <p className="helper">
-                      The QR code opens{" "}
-                      {pet.preferred === "phone"
-                        ? "a call to your selected phone number"
-                        : "an email to your selected email address"}
-                      . It does not open a pet profile.
-                    </p>
+                    {pet.notice !== "reunited" && (
+                      <>
+                        <label className="check-label">
+                          <input
+                            type="checkbox"
+                            checked={state.settings.qr}
+                            onChange={(e) =>
+                              updateSettings({ qr: e.target.checked })
+                            }
+                          />
+                          Add a contact QR code
+                        </label>
+                        <p className="helper">
+                          The QR code opens{" "}
+                          {pet.preferred === "phone"
+                            ? "a call to your selected phone number"
+                            : "an email to your selected email address"}
+                          . It does not open a pet profile.
+                        </p>
+                      </>
+                    )}
+                    <div className="kit-download">
+                      <button
+                        className="button full"
+                        disabled={busy || !ready}
+                        onClick={() => void output("kit")}
+                      >
+                        <Download size={18} />
+                        {kitProgress || "Download complete kit · ZIP"}
+                      </button>
+                      <p className="helper">
+                        PDF + poster PNG + square image + story image + caption.
+                        Includes your selected paper size.
+                      </p>
+                      {kitProgress && (
+                        <p role="status" aria-live="polite">
+                          {kitProgress}
+                        </p>
+                      )}
+                    </div>
                     <div className="download-actions">
                       <button
                         disabled={busy || !ready}
@@ -637,7 +791,11 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                     </p>
                   </section>
                   <section className="panel">
-                    <h2>Let your community help</h2>
+                    <h2>
+                      {pet.notice === "reunited"
+                        ? "Thank your community"
+                        : "Let your community help"}
+                    </h2>
                     <p className="helper">
                       Download an image, then share it with your local groups.
                     </p>

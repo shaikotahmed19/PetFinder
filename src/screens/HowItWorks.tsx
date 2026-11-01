@@ -3,12 +3,16 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import type { View } from "../features/navigation";
 const steps = [
   [
+    "Choose lost, found or reunited",
+    "Start with the situation. Lost and found notices help your community get in touch. Reunited cards share a thank-you without including earlier contact or location details. Try the homepage sample without changing your draft.",
+  ],
+  [
     "Add a clear photo",
     "Choose a recent JPEG, PNG, or WebP photo up to 12 MB. Use zoom, positioning, and rotation to keep your pet recognizable. Your photo is processed on this device.",
   ],
   [
     "Describe your pet",
-    "Add their name, type, color, distinguishing features, and any helpful information. Keep descriptions short so your poster is easy to read from a distance.",
+    "Add their name and type. If you found a pet, their name can be left blank. Open the optional identifying-details section for color, markings and other information. Keep a few identifying details private when verifying an owner.",
   ],
   [
     "Add the last-seen details",
@@ -20,7 +24,7 @@ const steps = [
   ],
   [
     "Preview and download",
-    "Choose High visibility or Clean & minimal, then A4 or US Letter. Download a PDF for printing or a PNG image. An optional QR code opens an email or call to your selected contact method.",
+    "Choose High visibility or Clean & minimal, then A4 or US Letter. Download the complete ZIP kit with PDF, poster PNG, square image, story image and caption, or choose individual files. For lost and found notices, an optional QR code opens an email or call to your selected contact method.",
   ],
   [
     "Share with your community",

@@ -4,6 +4,7 @@ import App from "./App";
 import "./style.css";
 import "./responsive.css";
 import "./typography.css";
+import "./launch.css";
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />
