@@ -275,3 +275,34 @@
 footer > div:nth-child(2) {
   flex-wrap: wrap;
 }
+.share-manual {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid #cbd7c8;
+  border-radius: 8px;
+  background: #f0f4ec;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.share-panel .field + .field {
+  margin-top: 12px;
+}
+.share-panel .field + .platform-buttons {
+  margin-top: 14px;
+}
+.share-manual ol {
+  padding-left: 20px;
+}
+.share-manual li + li {
+  margin-top: 8px;
+}
+.share-manual a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+[data-theme="dark"] .share-manual {
+  background: #303e34;
+  border-color: #566c58;
+}

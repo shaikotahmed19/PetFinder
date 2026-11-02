@@ -28,7 +28,7 @@ const steps = [
   ],
   [
     "Share with your community",
-    "Download a square or story image and copy the caption. WhatsApp and X open with the text. Facebook and Instagram copy the caption for you to paste. Image sharing opens your device’s share sheet where supported, with download as the fallback.",
+    "Choose Image + caption and a square or story format, then select your app in the device share menu. If file sharing is unavailable, save the image and follow the steps to attach it and paste the caption. Caption-only sharing is also available. Facebook and Instagram may require you to finish the post manually.",
   ],
   [
     "Follow the search checklist",
