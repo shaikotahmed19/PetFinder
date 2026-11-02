@@ -53,7 +53,7 @@ export default function PosterPreview({
         <br />
         <small>A familiar face helps people remember.</small>
       </div>
-      <strong>{pet.name || "Their name. Their way home."}</strong>
+      <strong>{pet.name || "Your pet. Your poster."}</strong>
       <p>Your details will appear here as you go.</p>
     </div>
   );

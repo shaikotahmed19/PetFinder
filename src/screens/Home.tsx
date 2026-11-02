@@ -22,24 +22,25 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
       <section className="hero shell">
         <div className="hero-copy">
           <div className="eyebrow">
-            <span className="dot" /> A LITTLE CLARITY WHEN YOU NEED IT MOST
+            <span className="dot" /> FREE LOST & FOUND PET POSTER MAKER
           </div>
           <h1>
-            Lost Your Pet?
+            Pet Posters.
             <br />
-            Let’s Bring
+            Ready to Print.
             <br />
-            Them{" "}
+            Easy to{" "}
             <span className="home-word">
-              Home.
+              Share.
               <svg viewBox="0 0 290 20" aria-hidden="true">
                 <path d="M3 12 Q145 -3 285 10 M22 18 Q155 5 265 16" />
               </svg>
             </span>
           </h1>
           <p className="hero-description">
-            Turn one set of details into a print poster, social images and a
-            ready-to-share caption. Free, private and made in your browser.
+            Make lost, found and reunited pet posters with your own photo. Get a
+            print-ready PDF, social images and a matching caption. Free. No
+            account needed.
           </p>
           <div className="hero-actions">
             <AppLink className="button" view="create" navigate={navigate}>
@@ -86,11 +87,11 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
           <div className="floating-note">
             <Heart size={18} />
             <div>
-              One small step.<strong>A little closer to home.</strong>
+              Your photo.<strong>Your poster, made simple.</strong>
             </div>
           </div>
           <div className="sample-poster">
-            <div className="sample-top">LET’S BRING THEM HOME</div>
+            <div className="sample-top">READY TO PRINT AND SHARE</div>
             <div className="sample-title">MISSING PET</div>
             <div className="pet-illustration">
               <svg
@@ -167,11 +168,16 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
               <strong>Print it. Share it. Start searching.</strong>
             </div>
           </div>
-          <span className="art-caption">Made with care. Shared with hope.</span>
+          <span className="art-caption">
+            Made in your browser. Ready to share.
+          </span>
         </div>
       </section>
       {demo && <SampleDemo onCreate={() => navigate("create")} />}
-      <section className="benefits shell" aria-label="Your recovery toolkit">
+      <section
+        className="benefits shell"
+        aria-label="Your poster and sharing toolkit"
+      >
         <article>
           <span className="benefit-icon">
             <FileText />
@@ -207,13 +213,15 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
         <div>
           <div className="eyebrow">SIMPLE STEPS. MEANINGFUL ACTION.</div>
           <h2>
-            You don’t have to figure
+            From your photo
             <br />
-            everything out at once.
+            to a ready-to-share poster.
           </h2>
-          <p>Lost your pet? Take action in minutes.</p>
+          <p>
+            Create the files here. Choose where to print, post and share them.
+          </p>
           <AppLink className="text-button" view="create" navigate={navigate}>
-            Let’s take the first step <ArrowRight size={17} />
+            Make your poster <ArrowRight size={17} />
           </AppLink>
         </div>
         <ol>

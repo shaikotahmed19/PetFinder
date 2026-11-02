@@ -7,7 +7,7 @@ export const pages: Record<
     path: "/",
     title: "Free Missing Pet Poster Maker | PawNotice",
     description:
-      "Create a free missing dog or cat poster, download a printable PDF, share social images, and follow a lost-pet search checklist. No signup needed.",
+      "Make free lost, found and reunited pet posters with your own photo. Download printable PDFs, social images and captions. No signup needed.",
   },
   create: {
     path: "/poster-maker/",

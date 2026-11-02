@@ -1,4 +1,5 @@
 import BrandLogo from "./components/BrandLogo";
+import FeedbackLink from "./components/FeedbackLink";
 import PetTypePicker from "./components/PetTypePicker";
 import AppLink from "./components/AppLink";
 import { pages, viewFromLocation, updateSeo } from "./features/seo";
@@ -17,6 +18,7 @@ import {
   Check,
   ChevronRight,
   Download,
+  Printer,
   ImagePlus,
   LockKeyhole,
   RotateCw,
@@ -52,6 +54,7 @@ import {
 import PosterPreview from "./components/PosterPreview";
 import Home from "./screens/Home";
 import type { View } from "./features/navigation";
+import { openPrintWindow, printPoster } from "./lib/print";
 export default function App({ initialView }: { initialView?: View } = {}) {
   const [view, setView] = useState<View>(
     () =>
@@ -203,6 +206,42 @@ export default function App({ initialView }: { initialView?: View } = {}) {
       setStatus("Your file is ready. Check your downloads.");
     });
   }
+  function printCurrentPoster() {
+    const details = form.getValues();
+    if (!petSchema.safeParse(details).success) {
+      void form.trigger();
+      setStatus("Complete the required pet details before printing.");
+      return;
+    }
+    if (!state.photo) {
+      setStatus("Please add a pet photo before printing.");
+      return;
+    }
+    let popup: Window;
+    try {
+      popup = openPrintWindow();
+    } catch (error) {
+      setStatus(
+        error instanceof Error
+          ? error.message
+          : "The print window could not open.",
+      );
+      return;
+    }
+    const photo = state.photo;
+    void run(async () => {
+      try {
+        const canvas = await renderPoster(details, photo, state.settings);
+        await printPoster(canvas, state.settings.paper, popup);
+        setStatus(
+          "Your print preview is ready. Use the print dialog to choose a printer or save as PDF.",
+        );
+      } catch (error) {
+        if (!popup.closed) popup.close();
+        throw error;
+      }
+    });
+  }
   const updateSettings = (patch: Partial<Saved["settings"]>) =>
     setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
   const field = (
@@ -298,9 +337,9 @@ export default function App({ initialView }: { initialView?: View } = {}) {
               <div className="eyebrow">YOUR FIRST STEP TOWARD HOME</div>
               <h1>
                 {pet.notice === "reunited"
-                  ? "Let’s share the good news."
+                  ? "Let’s make a thank-you card."
                   : pet.notice === "found"
-                    ? "Let’s help them find their family."
+                    ? "Let’s make a found-pet poster."
                     : "Let’s make their poster."}
               </h1>
               <p>
@@ -343,8 +382,8 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                     <div className="notice-switch" aria-label="Notice type">
                       {(
                         [
-                          ["lost", "Lost pet", "Help bring them home"],
-                          ["found", "Found pet", "Help find their family"],
+                          ["lost", "Lost pet", "Create a missing-pet poster"],
+                          ["found", "Found pet", "Create a found-pet poster"],
                           ["reunited", "Reunited", "Share a thank-you card"],
                         ] as const
                       ).map(([value, title, hint]) => (
@@ -520,7 +559,6 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                             })}
                             {field("features", "Distinguishing features", {
                               optional: true,
-                              wide: true,
                               placeholder: "e.g. White paws, red collar",
                             })}
                           </>
@@ -754,6 +792,15 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                           {kitProgress}
                         </p>
                       )}
+                      <div className="feedback-prompt">
+                        <strong>Help us make PawNotice better</strong>
+                        <span>Did everything work? Tell us what you think.</span>
+                        <FeedbackLink className="feedback-button" />
+                        <small>
+                          Opens a form on Tally. No pet details are sent
+                          automatically.
+                        </small>
+                      </div>
                     </div>
                     <div className="download-actions">
                       <button
@@ -770,7 +817,20 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                       >
                         Download PNG
                       </button>
+                      <button
+                        type="button"
+                        disabled={busy || !ready}
+                        className="outline"
+                        onClick={printCurrentPoster}
+                      >
+                        <Printer size={17} /> Print poster
+                      </button>
                     </div>
+                    <p className="helper">
+                      Print opens your browser’s print dialog. Choose a
+                      connected printer or save as PDF. Uses the selected paper
+                      size.
+                    </p>
                     <SharePanel
                       pet={pet}
                       photo={state.photo}
@@ -975,6 +1035,16 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                 their own connection logs. Clearing a local draft does not
                 remove anonymous download counts.
               </p>
+              <h2>Optional feedback</h2>
+              <p>
+                Give feedback opens a separate form hosted by Tally. Anything
+                you enter and submit there, including an optional email address,
+                is collected through Tally and can be reviewed by the form
+                owner. We do not prefill your pet details or send your draft,
+                photo or contact details to the feedback form automatically.
+                Please avoid including private pet or contact details in your
+                message.
+              </p>
               <h2>What you choose to share</h2>
               <p>
                 Your selected contact details appear in downloaded posters,
@@ -1097,7 +1167,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
           <span className="footer-brand">
             <BrandLogo compact />
           </span>
-          <p>A little help. A little hope. A way home.</p>
+          <p>Pet posters. Ready to print and share.</p>
         </div>
         <div>
           <AppLink view="privacy" navigate={navigate}>
@@ -1106,6 +1176,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
           <AppLink view="how" navigate={navigate}>
             How it works
           </AppLink>
+          <FeedbackLink />
           <AppLink view="admin" navigate={navigate}>
             Owner dashboard
           </AppLink>

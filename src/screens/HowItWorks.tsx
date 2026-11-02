@@ -24,7 +24,7 @@ const steps = [
   ],
   [
     "Preview and download",
-    "Choose High visibility or Clean & minimal, then A4 or US Letter. Download the complete ZIP kit with PDF, poster PNG, square image, story image and caption, or choose individual files. For lost and found notices, an optional QR code opens an email or call to your selected contact method.",
+    "Choose High visibility or Clean & minimal, then A4 or US Letter. Use Print poster to open your browser’s print dialog, or download the complete ZIP kit with PDF, poster PNG, square image, story image and caption. Individual downloads are also available. For lost and found notices, an optional QR code opens an email or call to your selected contact method.",
   ],
   [
     "Share with your community",
@@ -48,7 +48,7 @@ export default function HowItWorks({
     <section className="shell workspace">
       <div className="guide-intro">
         <div className="eyebrow">YOUR COMPLETE GUIDE</div>
-        <h1>A few clear steps toward home.</h1>
+        <h1>Make a poster. Get it ready to share.</h1>
         <p className="lead">
           Make a poster, help your community recognize your pet, and keep your
           search organized. No registration or payment is needed.
