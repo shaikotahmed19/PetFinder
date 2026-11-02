@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "eslint .",
+    "security:check": "node scripts/check-security.mjs",
     "brand:generate": "node scripts/generate-brand.mjs"
   },
   "dependencies": {

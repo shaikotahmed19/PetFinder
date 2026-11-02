@@ -14,6 +14,103 @@ beforeEach(() => {
 });
 afterEach(() => db.close());
 const event = { id: "12345678-1234-4123-8123-123456789012", kind: "pdf" };
+it("rejects SQL injection inputs without changing stored events", async () => {
+  expect(
+    (await post({ ...event, kind: "pdf'); DROP TABLE downloads;--" })).status,
+  ).toBe(400);
+  expect((await post({ ...event, id: "' OR 1=1 --" })).status).toBe(400);
+  expect(db.prepare("SELECT COUNT(*) AS n FROM downloads").get()?.n).toBe(0);
+});
+it("rejects missing origin, hostile fetch metadata and spoofed JSON content types", async () => {
+  for (const headers of [
+    { "Content-Type": "application/json" },
+    {
+      "Content-Type": "application/json",
+      Origin: "https://example.test",
+      "Sec-Fetch-Site": "cross-site",
+    },
+    {
+      "Content-Type": "application/json",
+      Origin: "https://example.test",
+      "Sec-Fetch-Site": "same-site",
+    },
+  ] as Record<string, string>[]) {
+    expect(
+      (
+        await metrics(
+          new Request("https://example.test/api/downloads", {
+            method: "POST",
+            headers,
+            body: JSON.stringify(event),
+          }),
+          env,
+          "local",
+        )
+      ).status,
+    ).toBe(403);
+  }
+  expect(
+    (
+      await metrics(
+        new Request("https://example.test/api/downloads", {
+          method: "POST",
+          headers: {
+            Origin: "https://example.test",
+            "Content-Type": "application/json-evil",
+          },
+          body: JSON.stringify(event),
+        }),
+        env,
+        "local",
+      )
+    ).status,
+  ).toBe(415);
+});
+it("does not allow query strings, cookies or object IDs to bypass admin authorization", async () => {
+  for (const suffix of ["?key=" + key, "?id=1&admin=true"]) {
+    expect(
+      (
+        await metrics(
+          new Request("https://example.test/api/admin/metrics" + suffix, {
+            headers: { Cookie: `ADMIN_TOKEN=${key}` },
+          }),
+          env,
+          "local",
+        )
+      ).status,
+    ).toBe(401);
+  }
+  expect(
+    (
+      await metrics(
+        new Request("https://example.test/api/downloads"),
+        env,
+        "local",
+      )
+    ).status,
+  ).toBe(405);
+});
+it("rate limits invalid admin-key attempts", async () => {
+  for (let i = 0; i < 30; i++)
+    expect(
+      (
+        await metrics(
+          new Request("https://example.test/api/admin/metrics"),
+          env,
+          "attacker",
+        )
+      ).status,
+    ).toBe(401);
+  expect(
+    (
+      await metrics(
+        new Request("https://example.test/api/admin/metrics"),
+        env,
+        "attacker",
+      )
+    ).status,
+  ).toBe(429);
+});
 function post(body: unknown, origin = "https://example.test") {
   return metrics(
     new Request("https://example.test/api/downloads", {

@@ -16,6 +16,10 @@ export default ts.config(
     },
   },
   {
+    files: ["public/**/*.js"],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     files: ["*.js", "scripts/**/*.mjs"],
     languageOptions: { globals: globals.node },
   },

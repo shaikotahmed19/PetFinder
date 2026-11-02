@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
+import { createHash } from "node:crypto";
 import { loadEnv } from "vite";
 import {
   render,
@@ -27,6 +28,19 @@ const escape = (s) =>
     .replaceAll('"', "&quot;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
+function withCsp(html) {
+  const hashes = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)]
+    .filter(([, attrs, content]) => !/\bsrc\s*=/.test(attrs) && content.trim())
+    .map(
+      ([, , content]) =>
+        `'sha256-${createHash("sha256").update(content).digest("base64")}'`,
+    );
+  const policy = `default-src 'self'; script-src 'self' ${hashes.join(" ")}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'`;
+  return html.replace(
+    "<head>",
+    `<head>\n<meta http-equiv="Content-Security-Policy" content="${escape(policy)}">`,
+  );
+}
 for (const [view, page] of Object.entries(pages)) {
   let html = template
     .replace(/<title>[^<]*<\/title>/, `<title>${escape(page.title)}</title>`)
@@ -76,7 +90,7 @@ for (const [view, page] of Object.entries(pages)) {
     .replace('<div id="root"></div>', `<div id="root">${render(view)}</div>`);
   const target = resolve(outputDirectory, page.path.slice(1), "index.html");
   await mkdir(resolve(target, ".."), { recursive: true });
-  await writeFile(target, html);
+  await writeFile(target, withCsp(html));
 }
 await writeFile(
   resolve(outputDirectory, "robots.txt"),
@@ -105,4 +119,8 @@ const notFound = template
     '<div id="root"></div>',
     '<div id="root"><main class="shell workspace"><h1>Page not found.</h1><p>This address does not match a PawNotice page.</p><a class="button" href="/">Return to the free missing pet poster toolkit</a></main></div>',
   );
-await writeFile(resolve(outputDirectory, "404.html"), notFound);
+await writeFile(resolve(outputDirectory, "404.html"), withCsp(notFound));
+await writeFile(
+  resolve(outputDirectory, "_headers"),
+  `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n  Content-Security-Policy: frame-ancestors 'none'\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n`,
+);

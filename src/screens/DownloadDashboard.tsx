@@ -91,6 +91,7 @@ export default function DownloadDashboard() {
             <button
               className="text-button"
               onClick={() => {
+                session.current += 1;
                 setKey("");
                 setData(null);
                 setError("");

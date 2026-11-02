@@ -44,6 +44,21 @@ export async function metrics(request: Request, env: MetricsEnv, ip: string) {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin)
     return json({ error: "Origin not allowed" }, 403);
+  const site = request.headers.get("sec-fetch-site");
+  if (site === "cross-site" || site === "same-site")
+    return json({ error: "Cross-origin requests are not allowed" }, 403);
+  if (
+    request.method === "POST" &&
+    origin !== new URL(request.url).origin &&
+    site !== "same-origin"
+  )
+    return json({ error: "A same-origin request is required" }, 403);
+  if (!(
+    (request.method === "GET" &&
+      ["/api/metrics", "/api/admin/metrics"].includes(path)) ||
+    (request.method === "POST" && path === "/api/downloads")
+  ))
+    return json({ error: "Method not allowed" }, 405);
   if (request.method === "GET" && path === "/api/metrics") {
     const result = await env.DB.prepare(
       "SELECT COUNT(*) AS total FROM downloads",
@@ -89,7 +104,10 @@ export async function metrics(request: Request, env: MetricsEnv, ip: string) {
   }
   if (request.method !== "POST" || path !== "/api/downloads")
     return json({ error: "Method not allowed" }, 405);
-  if (!request.headers.get("content-type")?.startsWith("application/json"))
+  if (
+    request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
+    "application/json"
+  )
     return json({ error: "JSON required" }, 415);
   if (Number(request.headers.get("content-length")) > 256)
     return json({ error: "Request too large" }, 413);

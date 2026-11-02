@@ -1,14 +1,33 @@
 import { recordDownload } from "../features/metrics";
 export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
+    // Only app-owned raster data, local object URLs and the bundled demo asset.
+    // This is also a privacy boundary: drafts must never load a remote photo.
+    if (
+      !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src) &&
+      !src.startsWith("blob:") &&
+      src !== "/sample-pet.svg"
+    ) {
+      reject(new Error("Remote or unsupported image sources are not allowed."));
+      return;
+    }
     const im = new Image();
-    im.onload = () => resolve(im);
-    im.onerror = () =>
+    const timeout = setTimeout(() => {
+      im.src = "";
+      reject(new Error("Image decoding timed out. Try a smaller photo."));
+    }, 15000);
+    im.onload = () => {
+      clearTimeout(timeout);
+      resolve(im);
+    };
+    im.onerror = () => {
+      clearTimeout(timeout);
       reject(
         new Error(
           "This image could not be decoded. Try a different JPEG, PNG, or WebP.",
         ),
       );
+    };
     im.src = src;
   });
 }
@@ -17,10 +36,23 @@ export async function processPhoto(file: File) {
     throw new Error("Choose a JPEG, PNG, or WebP photo.");
   if (file.size > 12 * 1024 * 1024)
     throw new Error("Choose a photo smaller than 12 MB.");
+  if (!file.size) throw new Error("This photo is empty.");
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const matches =
+    file.type === "image/jpeg"
+      ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
+      : file.type === "image/png"
+        ? [137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => bytes[i] === v)
+        : String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+          String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+  if (!matches)
+    throw new Error(
+      "The photo contents do not match its JPEG, PNG or WebP type.",
+    );
   const url = URL.createObjectURL(file);
   try {
     const im = await loadImage(url);
-    if (im.width * im.height > 80_000_000)
+    if (!im.width || !im.height || im.width * im.height > 80_000_000)
       throw new Error(
         "This photo has too many pixels. Please resize it first.",
       );
