@@ -1,7 +1,12 @@
 import QRCode from "qrcode";
 
 import type { Pet, Settings } from "../features/model";
-import { posterData, contactAction, noticeHeading } from "../features/content";
+import {
+  posterData,
+  contactAction,
+  noticeHeading,
+  posterAccent,
+} from "../features/content";
 import { loadImage, download } from "./image";
 export type Output = "poster" | "square" | "story";
 export async function renderPoster(
@@ -31,15 +36,8 @@ export async function renderPoster(
   const H = h / scale;
   const pad = 64,
     inner = 1080 - pad * 2;
-  const urgent = s.template === "urgent";
   const ink = "#163f38",
-    accent = urgent
-      ? reunited
-        ? "#36715b"
-        : found
-          ? "#285c79"
-          : "#b83e2f"
-      : ink;
+    accent = posterAccent(p, s);
   const d = posterData(p);
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, 1080, H);

@@ -22,9 +22,19 @@ vi.mock("jspdf", () => ({
   },
 }));
 it("renders the required export dimensions including long-content and QR variants", async () => {
+  const headerColors: string[] = [];
   const ctx = {
+    fillStyle: "",
     scale: vi.fn(),
-    fillRect: vi.fn(),
+    fillRect: vi.fn(function (
+      this: { fillStyle: string },
+      _x: number,
+      y: number,
+      _w: number,
+      h: number,
+    ) {
+      if (y === 0 && h === 140) headerColors.push(this.fillStyle);
+    }),
     fillText: vi.fn(),
     save: vi.fn(),
     restore: vi.fn(),
@@ -67,6 +77,24 @@ it("renders the required export dimensions including long-content and QR variant
   });
   expect(letter.height).toBe(2071);
   expect(ctx.drawImage).toHaveBeenCalled();
+  for (const [notice, template, color] of [
+    ["lost", "urgent", "#b83e2f"],
+    ["found", "urgent", "#285c79"],
+    ["reunited", "urgent", "#36715b"],
+    ["lost", "clean", "#163f38"],
+    ["found", "clean", "#163f38"],
+    ["reunited", "clean", "#163f38"],
+  ] as const) {
+    for (const output of ["poster", "square", "story"] as const) {
+      await renderPoster(
+        { ...s.pet, notice },
+        "local-photo",
+        { ...s.settings, template },
+        output,
+      );
+      expect(headerColors.at(-1)).toBe(color);
+    }
+  }
   vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(
     "data:image/jpeg;base64,test",
   );

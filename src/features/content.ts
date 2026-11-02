@@ -1,4 +1,12 @@
-import type { Pet } from "./model";
+import type { Pet, Settings } from "./model";
+export function posterAccent(p: Pet, s: Settings) {
+  if (s.template === "clean") return "#163f38";
+  return p.notice === "reunited"
+    ? "#36715b"
+    : p.notice === "found"
+      ? "#285c79"
+      : "#b83e2f";
+}
 export function noticeHeading(p: Pet) {
   return p.notice === "found"
     ? "FOUND PET"

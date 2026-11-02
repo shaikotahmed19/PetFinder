@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { renderPoster, type Output } from "../lib/export";
-import { noticeHeading } from "../features/content";
+import { noticeHeading, posterAccent } from "../features/content";
 import type { Pet, Settings } from "../features/model";
 export default function PosterPreview({
   pet,
@@ -47,7 +47,9 @@ export default function PosterPreview({
     </>
   ) : (
     <div className="blank-poster">
-      <span>{noticeHeading(pet)}</span>
+      <span style={{ backgroundColor: posterAccent(pet, settings) }}>
+        {noticeHeading(pet)}
+      </span>
       <div className="photo-placeholder">
         Your pet’s photo
         <br />
