@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { BarChart3, LockKeyhole, RefreshCw, LogOut } from "lucide-react";
-import { readMetrics, type AdminMetrics } from "../features/metrics";
+import { BarChart3, RefreshCw } from "lucide-react";
+import { readMetrics, type DownloadMetrics } from "../features/metrics";
 export default function DownloadDashboard() {
-  const [key, setKey] = useState("");
-  const [data, setData] = useState<AdminMetrics | null>(null);
+  const [data, setData] = useState<DownloadMetrics | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const active = useRef(true);
-  const session = useRef(0);
   useEffect(() => {
     active.current = true;
+    void refresh();
     return () => {
       active.current = false;
     };
@@ -17,62 +16,40 @@ export default function DownloadDashboard() {
   async function refresh() {
     setBusy(true);
     setError("");
-    const request = session.current;
     try {
-      const result = await readMetrics(key);
-      if (active.current && request === session.current) setData(result);
+      const result = await readMetrics();
+      if (active.current) setData(result);
     } catch (e) {
-      if (active.current && request === session.current) {
+      if (active.current) {
         setData(null);
         setError(e instanceof Error ? e.message : "Could not load statistics.");
       }
     } finally {
-      if (active.current && request === session.current) setBusy(false);
+      if (active.current) setBusy(false);
     }
   }
   return (
     <section className="shell narrow workspace">
       <div className="eyebrow">
         <BarChart3 size={16} />
-        OWNER DASHBOARD
+        PUBLIC DOWNLOAD STATISTICS
       </div>
       <h1>Download statistics.</h1>
       <p className="lead">
         See file downloads by format and day. No pet details, photos, contact
         information, or visitor profiles are collected.
       </p>
-      {!data ? (
-        <form
-          className="panel"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void refresh();
-          }}
-        >
-          <h2>
-            <LockKeyhole size={20} />
-            Private access
-          </h2>
-          <label className="field">
-            Admin key
-            <input
-              autoComplete="current-password"
-              type="password"
-              value={key}
-              onChange={(e) => setKey(e.target.value)}
-              required
-              minLength={32}
-            />
-          </label>
-          <p className="helper">
-            Use the key configured for your counter backend. It stays in memory
-            for this visit.
-          </p>
-          <button className="button" disabled={busy} type="submit">
-            {busy ? "Checking…" : "Open dashboard"}
-          </button>
-        </form>
-      ) : (
+      {!data && (
+        <p role="status">
+          {busy ? "Loading statistics�" : "Statistics could not load."}
+        </p>
+      )}
+      {!data && !busy && (
+        <button className="outline" onClick={() => void refresh()}>
+          Try again
+        </button>
+      )}
+      {data && (
         <>
           <div className="dashboard-toolbar">
             <span className="save-status">
@@ -87,19 +64,6 @@ export default function DownloadDashboard() {
             >
               <RefreshCw size={16} />
               {busy ? "Refreshing…" : "Refresh"}
-            </button>
-            <button
-              className="text-button"
-              onClick={() => {
-                session.current += 1;
-                setKey("");
-                setData(null);
-                setError("");
-                setBusy(false);
-              }}
-            >
-              <LogOut size={16} />
-              Lock dashboard
             </button>
           </div>
           <div className="metric-cards">

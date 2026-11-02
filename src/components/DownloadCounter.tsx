@@ -6,7 +6,7 @@ export default function DownloadCounter() {
   useEffect(() => {
     const controller = new AbortController();
     const update = () => {
-      readMetrics(undefined, controller.signal)
+      readMetrics(controller.signal)
         .then(setData)
         .catch(() => setData(null));
     };

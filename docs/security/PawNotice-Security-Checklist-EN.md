@@ -1,3 +1,5 @@
+> Current update (2 November 2026): download statistics are intentionally public and read-only. Dashboard key generation, login, lock and the private metrics endpoint have been removed. No ADMIN_TOKEN is required. Earlier admin-key/MFA checklist items below apply only if private administration is added later. Hosting/database account access stays private.
+
 # PawNotice — Security Checklist
 
 Prepared: 2 November 2026 · PawNotice / PetFinder repository

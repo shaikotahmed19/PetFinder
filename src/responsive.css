@@ -67,7 +67,7 @@
   color: #bdc8bf;
   border-color: #46554b;
 }
-@media (max-width: 480px) {
+@media (max-width: 760px) {
   .theme-trigger.appearance-toggle > span {
     display: none;
   }
@@ -271,10 +271,22 @@ textarea {
     justify-self: end;
   }
   .theme-trigger {
-    width: 44px;
+    width: 52px;
     height: 44px;
     justify-content: center;
     padding: 10px;
+  }
+  .theme-trigger.appearance-toggle {
+    width: 52px;
+    min-width: 52px;
+    padding: 8px;
+    gap: 4px;
+  }
+  .theme-trigger.appearance-toggle > svg {
+    flex-shrink: 0;
+  }
+  .theme-trigger.appearance-toggle > svg:last-child {
+    width: 10px;
   }
   .theme-menu {
     max-width: calc(100vw - 40px);
@@ -630,7 +642,8 @@ textarea {
   .nav-shell nav {
     grid-column: 1/-1;
     grid-row: 2;
-    width: calc(100% - 54px);
+    width: calc(100% - 64px);
+    gap: 12px;
     justify-content: flex-start;
   }
   .nav-shell nav button {
@@ -677,6 +690,9 @@ textarea {
 .metric-cards .panel {
   margin: 0;
 }
+.metric-cards + .panel {
+  margin-top: 24px;
+}
 .metric-cards span {
   font-size: 12px;
   color: #627269;
@@ -714,6 +730,10 @@ textarea {
   padding: 14px 10px;
   border-bottom: 1px solid #dfe4d8;
 }
+.metrics-table tbody tr:last-child > th,
+.metrics-table tbody tr:last-child > td {
+  border-bottom: 0;
+}
 .metrics-table td:last-child,
 .metrics-table thead th:last-child {
   text-align: right;
@@ -730,8 +750,10 @@ textarea {
 }
 @media (max-width: 760px) {
   .download-counter {
-    flex-wrap: wrap;
-    gap: 13px;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px 14px;
   }
   .download-counter > div {
     flex: 1;
@@ -746,7 +768,8 @@ textarea {
     line-height: 1.5;
   }
   .counter-private {
-    margin: 0 0 0 58px;
+    grid-column: 2;
+    margin: 0;
   }
   .metric-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));

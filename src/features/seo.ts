@@ -35,8 +35,8 @@ export const pages: Record<
   },
   admin: {
     path: "/admin/",
-    title: "Owner Download Dashboard | PawNotice",
-    description: "Private access to PawNotice download statistics.",
+    title: "Public Download Statistics | PawNotice",
+    description: "Public download totals, format breakdowns and daily statistics for PawNotice.",
   },
 };
 export function viewFromLocation(path: string, search = ""): View {

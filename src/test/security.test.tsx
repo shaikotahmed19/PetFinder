@@ -49,7 +49,6 @@ it("returns hardened responses and never proxies a user-provided URL", async () 
   vi.stubGlobal("fetch", outgoing);
   const assets = vi.fn().mockResolvedValue(new Response("local asset"));
   const env = {
-    ADMIN_TOKEN: "test-only-not-a-secret-key-1234567890",
     DB: { prepare: vi.fn() },
     ASSETS: { fetch: assets },
   };

@@ -9,7 +9,6 @@ export interface Database {
 }
 export interface MetricsEnv {
   DB: Database;
-  ADMIN_TOKEN: string;
   mode: "local" | "production";
 }
 const kinds = ["pdf", "poster", "square", "story", "kit"];
@@ -29,18 +28,12 @@ async function digest(value: string) {
     await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)),
   );
 }
-async function secureEquals(a: string, b: string) {
-  const [x, y] = await Promise.all([digest(a), digest(b)]);
-  let diff = 0;
-  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
-  return diff === 0;
-}
+// Ephemeral process salt obscures connection addresses without an admin secret.
+let rateLimitSalt: string | undefined;
 export async function metrics(request: Request, env: MetricsEnv, ip: string) {
   const path = new URL(request.url).pathname;
-  if (!["/api/metrics", "/api/admin/metrics", "/api/downloads"].includes(path))
+  if (!["/api/metrics", "/api/statistics", "/api/downloads"].includes(path))
     return json({ error: "Not found" }, 404);
-  if (!env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 32)
-    return json({ error: "Download statistics are not configured." }, 503);
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin)
     return json({ error: "Origin not allowed" }, 403);
@@ -55,7 +48,7 @@ export async function metrics(request: Request, env: MetricsEnv, ip: string) {
     return json({ error: "A same-origin request is required" }, 403);
   if (!(
     (request.method === "GET" &&
-      ["/api/metrics", "/api/admin/metrics"].includes(path)) ||
+      ["/api/metrics", "/api/statistics"].includes(path)) ||
     (request.method === "POST" && path === "/api/downloads")
   ))
     return json({ error: "Method not allowed" }, 405);
@@ -66,9 +59,10 @@ export async function metrics(request: Request, env: MetricsEnv, ip: string) {
     return json({ total: result?.total ?? 0, mode: env.mode });
   }
   // Store only a short-lived keyed hash for rate limiting, never a raw IP address.
+  rateLimitSalt ??= crypto.randomUUID();
   const minute = Math.floor(Date.now() / 60000);
   const rateHash = Array.from(
-    await digest(`${env.ADMIN_TOKEN}:${ip}:${minute}`),
+    await digest(`${rateLimitSalt}:${ip}:${minute}`),
     (b) => b.toString(16).padStart(2, "0"),
   ).join("");
   const bucket = await env.DB.prepare(
@@ -81,14 +75,7 @@ export async function metrics(request: Request, env: MetricsEnv, ip: string) {
     .run();
   if ((bucket?.attempts ?? 0) > 30)
     return json({ error: "Too many requests. Try again in a minute." }, 429);
-  if (request.method === "GET" && path === "/api/admin/metrics") {
-    if (
-      !(await secureEquals(
-        request.headers.get("Authorization") ?? "",
-        `Bearer ${env.ADMIN_TOKEN}`,
-      ))
-    )
-      return json({ error: "Incorrect admin key." }, 401);
+  if (request.method === "GET" && path === "/api/statistics") {
     const summary = await env.DB.prepare(
       "SELECT kind, COUNT(*) AS total FROM downloads GROUP BY kind",
     ).all<{ kind: string; total: number }>();

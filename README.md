@@ -55,7 +55,7 @@ Run `npm ci` and `npm run build`. Deploy the resulting `dist` directory:
 - Netlify: build `npm run build`, publish `dist`.
 - Cloudflare Pages: build `npm run build`, output `dist`.
 
-The static deployment above supports the pet tools but not the global counter. For the counter, deploy the supplied Cloudflare Worker + D1 configuration and set its ADMIN_TOKEN secret; see [COUNTER_SETUP.md](COUNTER_SETUP.md). When API routes are unavailable, no public count is shown. Use HTTPS for clipboard and sharing support.
+The static deployment above supports the pet tools but not the global counter. For the counter, deploy the supplied Cloudflare Worker + D1 configuration; see [COUNTER_SETUP.md](COUNTER_SETUP.md). When API routes are unavailable, no public count is shown. Use HTTPS for clipboard and sharing support.
 
 ## Privacy and limitations
 

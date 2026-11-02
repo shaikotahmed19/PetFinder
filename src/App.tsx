@@ -1178,7 +1178,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
           </AppLink>
           <FeedbackLink />
           <AppLink view="admin" navigate={navigate}>
-            Owner dashboard
+            Download statistics
           </AppLink>
           <AppLink view="checklist" navigate={navigate}>
             Search checklist <ChevronRight size={13} />

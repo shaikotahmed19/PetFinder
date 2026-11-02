@@ -1,45 +1,35 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import DownloadDashboard from "../screens/DownloadDashboard";
-import { readMetrics, type AdminMetrics } from "../features/metrics";
+import { readMetrics } from "../features/metrics";
 vi.mock("../features/metrics", () => ({ readMetrics: vi.fn() }));
 afterEach(() => {
   cleanup();
   vi.resetAllMocks();
 });
-it("keeps the dashboard locked when an earlier refresh finishes after locking", async () => {
-  const data: AdminMetrics = {
-    total: 1,
+it("loads public statistics immediately and refreshes without authentication", async () => {
+  vi.mocked(readMetrics).mockResolvedValue({
+    total: 2,
     mode: "local",
-    formats: [],
+    formats: [{ kind: "pdf", total: 2 }],
     daily: [],
-  };
-  let complete!: (value: AdminMetrics) => void;
-  vi.mocked(readMetrics)
-    .mockResolvedValueOnce(data)
-    .mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          complete = resolve;
-        }),
-    );
-  render(<DownloadDashboard />);
-  fireEvent.change(screen.getByLabelText("Admin key"), {
-    target: { value: "test-only-key-1234567890123456789012345" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Open dashboard" }));
+  render(<DownloadDashboard />);
   await screen.findByRole("button", { name: "Refresh" });
-  fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
-  fireEvent.click(screen.getByRole("button", { name: "Lock dashboard" }));
-  await act(async () => complete(data));
-  expect(screen.getByLabelText("Admin key")).toHaveValue("");
+  expect(readMetrics).toHaveBeenCalledWith();
+  expect(screen.queryByLabelText("Admin key")).not.toBeInTheDocument();
   expect(
     screen.queryByRole("button", { name: "Lock dashboard" }),
   ).not.toBeInTheDocument();
-}, 15000);
+  fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+  expect(readMetrics).toHaveBeenCalledTimes(2);
+});
+it("shows an unavailable message and allows retry instead of inventing totals", async () => {
+  vi.mocked(readMetrics).mockRejectedValue(new Error("Statistics unavailable"));
+  render(<DownloadDashboard />);
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Statistics unavailable",
+  );
+  expect(screen.queryByText("All downloads")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
+});

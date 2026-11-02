@@ -33,32 +33,43 @@ export interface PublicMetrics {
   total: number;
   mode: "local" | "production";
 }
-export interface AdminMetrics extends PublicMetrics {
+export interface DownloadMetrics extends PublicMetrics {
   formats: { kind: string; total: number }[];
   daily: { day: string; total: number }[];
 }
 export async function readMetrics(
-  key?: string,
   signal?: AbortSignal,
-): Promise<AdminMetrics> {
-  const response = await fetch(key ? "/api/admin/metrics" : "/api/metrics", {
-    headers: key ? { Authorization: `Bearer ${key}` } : {},
+): Promise<DownloadMetrics> {
+  const response = await fetch("/api/statistics", {
     cache: "no-store",
     signal,
   });
   if (!response.ok)
     throw new Error(
-      response.status === 401
-        ? "Incorrect admin key."
-        : response.status === 429
-          ? "Too many attempts. Please wait a minute."
-          : "Statistics are unavailable. Check the counter backend configuration.",
+      response.status === 429
+        ? "Too many attempts. Please wait a minute."
+        : "Statistics are unavailable. Check the counter backend configuration.",
     );
   const data = await response.json();
   if (
     !Number.isSafeInteger(data.total) ||
     data.total < 0 ||
-    !["local", "production"].includes(data.mode)
+    !["local", "production"].includes(data.mode) ||
+    !Array.isArray(data.formats) ||
+    !data.formats.every(
+      (row: { kind: unknown; total: number }) =>
+        typeof row?.kind === "string" &&
+        Number.isSafeInteger(row.total) &&
+        row.total >= 0,
+    ) ||
+    !Array.isArray(data.daily) ||
+    !data.daily.every(
+      (row: { day: unknown; total: number }) =>
+        typeof row?.day === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(row.day) &&
+        Number.isSafeInteger(row.total) &&
+        row.total >= 0,
+    )
   )
     throw new Error("The counter returned an invalid response.");
   return data;

@@ -1,6 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-import { randomBytes } from "node:crypto";
+import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
 import { metrics, type Database, type Statement } from "./metrics";
@@ -34,12 +33,6 @@ export function localMetrics(): Plugin {
     configureServer(server) {
       const dir = resolve(".local");
       mkdirSync(dir, { recursive: true });
-      const tokenPath = resolve(dir, "admin-token");
-      if (!existsSync(tokenPath))
-        writeFileSync(tokenPath, randomBytes(32).toString("hex"), {
-          mode: 0o600,
-        });
-      const token = readFileSync(tokenPath, "utf8").trim();
       const db = new DatabaseSync(resolve(dir, "downloads.sqlite"));
       db.exec(
         readFileSync(resolve("server/migrations/0001_downloads.sql"), "utf8"),
@@ -97,7 +90,7 @@ export function localMetrics(): Plugin {
           });
           const result = await metrics(
             request,
-            { DB: store, ADMIN_TOKEN: token, mode: "local" },
+            { DB: store, mode: "local" },
             req.socket.remoteAddress ?? "local",
           );
           res.statusCode = result.status;
