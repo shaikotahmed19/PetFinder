@@ -4,13 +4,11 @@ import {
   fireEvent,
   render,
   screen,
-  waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import SharePanel from "../components/SharePanel";
 import { fresh } from "../features/model";
 import { download } from "../lib/image";
-
 vi.mock("../lib/export", () => ({
   renderPoster: vi.fn(async () => ({
     toBlob: (callback: BlobCallback) =>
@@ -29,15 +27,10 @@ const pet = {
   email: "owner@example.com",
 };
 let share: ReturnType<typeof vi.fn>;
-let copy: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   share = vi.fn().mockResolvedValue(undefined);
-  copy = vi.fn().mockResolvedValue(undefined);
-  vi.stubGlobal("navigator", {
-    share,
-    canShare: vi.fn(() => true),
-    clipboard: { writeText: copy },
-  });
+  vi.stubGlobal("navigator", { share, canShare: vi.fn(() => true) });
+  vi.spyOn(window, "open").mockImplementation(() => null);
 });
 afterEach(() => {
   cleanup();
@@ -56,83 +49,76 @@ async function ready() {
   );
   await screen.findByRole("button", { name: "Save image" });
 }
-it.each(["WhatsApp", "Facebook", "Instagram", "X", "Email", "More apps"])(
-  "includes the PNG and caption when sharing with %s",
+it.each(["WhatsApp", "X", "Email"])(
+  "shares only text with %s and never downloads an image",
   async (target) => {
-    const open = vi.spyOn(window, "open").mockImplementation(() => null);
     await ready();
     fireEvent.click(screen.getByRole("button", { name: target }));
-    expect(share).toHaveBeenCalledTimes(1);
-    const payload = share.mock.calls[0][0];
-    expect(payload.files).toHaveLength(1);
-    expect(payload.files[0].type).toBe("image/png");
-    expect(payload.text).toContain("Charlie");
-    expect(open).not.toHaveBeenCalled();
-    expect(download).not.toHaveBeenCalled();
-  },
-);
-it.each(["WhatsApp", "Facebook", "Instagram", "X", "Email"])(
-  "provides an image and explicit manual steps for %s without file sharing",
-  async (target) => {
-    navigator.canShare = vi.fn(() => false);
-    await ready();
-    fireEvent.click(screen.getByRole("button", { name: target }));
+    expect(window.open).toHaveBeenCalledTimes(1);
     expect(share).not.toHaveBeenCalled();
-    expect(download).toHaveBeenCalledTimes(1);
-    expect(copy).toHaveBeenCalledWith(expect.stringContaining("Charlie"));
+    expect(download).not.toHaveBeenCalled();
     expect(
-      screen.getByRole("link", { name: `Open ${target}` }),
-    ).toHaveAttribute("href");
-    expect(await screen.findByRole("status")).toHaveTextContent("Image saved");
-    expect(screen.getByText(/Attach the downloaded image/)).toBeInTheDocument();
+      screen.getByText(
+        "These buttons share text only. Images are not attached.",
+      ),
+    ).toBeInTheDocument();
   },
 );
-it("does not download or launch another app when sharing is cancelled", async () => {
-  share.mockRejectedValue(new DOMException("Cancelled", "AbortError"));
+it("removes unsupported post-ready controls and manual posting instructions", async () => {
   await ready();
-  fireEvent.click(screen.getByRole("button", { name: "WhatsApp" }));
-  await act(async () => {
-    await Promise.resolve();
-  });
-  expect(download).not.toHaveBeenCalled();
   expect(
-    screen.queryByRole("link", { name: "Open WhatsApp" }),
+    screen.queryByRole("button", { name: "Facebook" }),
   ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Instagram" }),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Share content")).not.toBeInTheDocument();
+  expect(screen.queryByText(/Finish your .* post/)).not.toBeInTheDocument();
 });
-it("uses the new image format rather than a stale prepared file", async () => {
+it("passes a PNG and caption only to the explicit device share menu", async () => {
+  await ready();
+  fireEvent.click(screen.getByRole("button", { name: "Device share menu" }));
+  expect(share.mock.calls[0][0].files[0].type).toBe("image/png");
+  expect(share.mock.calls[0][0].text).toContain("Charlie");
+  expect(download).not.toHaveBeenCalled();
+});
+it.each(["unsupported", "cancelled", "rejected", "throws"])(
+  "does not download as a side effect when sharing is %s",
+  async (mode) => {
+    if (mode === "unsupported") navigator.canShare = vi.fn(() => false);
+    if (mode === "cancelled")
+      share.mockRejectedValue(new DOMException("Cancelled", "AbortError"));
+    if (mode === "rejected") share.mockRejectedValue(new Error("Denied"));
+    if (mode === "throws")
+      navigator.canShare = vi.fn(() => {
+        throw new Error("Unavailable");
+      });
+    await ready();
+    fireEvent.click(screen.getByRole("button", { name: "Device share menu" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(download).not.toHaveBeenCalled();
+    expect(window.open).not.toHaveBeenCalled();
+    expect(screen.getByRole("status")).toBeInTheDocument();
+  },
+);
+it("downloads only when Save image is clicked", async () => {
+  await ready();
+  fireEvent.click(screen.getByRole("button", { name: "Save image" }));
+  expect(download).toHaveBeenCalledTimes(1);
+  expect(share).not.toHaveBeenCalled();
+});
+it("does not share a stale image after the format changes", async () => {
   await ready();
   fireEvent.change(screen.getByLabelText("Image format"), {
     target: { value: "story" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "WhatsApp" }));
+  expect(
+    screen.getByRole("button", { name: /Preparing image/ }),
+  ).toBeDisabled();
   expect(share).not.toHaveBeenCalled();
   await screen.findByRole("button", { name: "Save image" });
-  fireEvent.click(screen.getByRole("button", { name: "WhatsApp" }));
+  fireEvent.click(screen.getByRole("button", { name: "Device share menu" }));
   expect(share.mock.calls[0][0].files[0].name).toMatch(/story\.png$/);
-});
-it("keeps caption-only sharing available explicitly", async () => {
-  const open = vi.spyOn(window, "open").mockImplementation(() => null);
-  await ready();
-  fireEvent.change(screen.getByLabelText("Share content"), {
-    target: { value: "text" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: "WhatsApp" }));
-  expect(open).toHaveBeenCalledWith(
-    expect.stringContaining("https://wa.me/?text="),
-    "_blank",
-    "noopener,noreferrer",
-  );
-  expect(share).not.toHaveBeenCalled();
-});
-it("offers a fallback without falsely claiming the clipboard succeeded", async () => {
-  navigator.canShare = vi.fn(() => false);
-  copy.mockRejectedValue(new Error("Denied"));
-  await ready();
-  fireEvent.click(screen.getByRole("button", { name: "Instagram" }));
-  await waitFor(() =>
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Clipboard access was unavailable",
-    ),
-  );
-  expect(screen.getByRole("status")).not.toHaveTextContent("Caption copied");
 });

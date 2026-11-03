@@ -28,7 +28,7 @@ const steps = [
   ],
   [
     "Share with your community",
-    "Choose Image + caption and a square or story format, then select your app in the device share menu. If file sharing is unavailable, save the image and follow the steps to attach it and paste the caption. Caption-only sharing is also available. Facebook and Instagram may require you to finish the post manually.",
+    "WhatsApp, X and Email buttons share your caption as text only. Save square or story images separately, or use Device share menu with a compatible browser and installed app. Device sharing does not prepare posts on social websites. No image downloads automatically when you share text or cancel sharing.",
   ],
   [
     "Follow the search checklist",
