@@ -43,7 +43,7 @@ npm run build
 
 ## Features
 
-No registration is needed. The pet tools require no backend; global download statistics use the small backend described below. Create missing-pet posters using an uploaded JPEG/PNG/WebP, with crop positioning, zoom, rotation, and two templates. Export A4/US Letter PDF, high-resolution PNG, square social images, and story images. Choose published contact details and an optional email/call QR code. Copy captions or use native sharing when available. Drafts, photo, preferences, checklist, and sighting notes save locally. Export/restore validated JSON backups or delete local data.
+No registration is needed. The pet tools require no backend; global download statistics use the small backend described below. Create missing-pet posters using an uploaded JPEG/PNG/WebP, with crop positioning, zoom, rotation, and ten poster designs. Browse the popup design library below the live preview; changing a design preserves the photo, pet details and crop settings. Export A4/US Letter PDF, high-resolution PNG, square social images, and story images. Choose published contact details and an optional email/call QR code. Copy captions or use native sharing when available. Drafts, photo, preferences, checklist, and sighting notes save locally. Export/restore validated JSON backups or delete local data.
 
 The landing page uses an original inline illustration, explicitly labeled as illustrative. Uploaded photos are used in real exports. No pet photos or contact information are uploaded. Download events contain only a random event ID and file format; the counter adds a UTC timestamp. The public total and private owner dashboard are explained in COUNTER_SETUP.md.
 

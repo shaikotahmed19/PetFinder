@@ -1,6 +1,7 @@
 import { detectCountry } from "./country";
 import { z } from "zod";
 import { petTypes } from "./petTypes";
+import { templateIds } from "./posterDesigns";
 const text = (max = 120) =>
   z.string().trim().max(max, `Please use ${max} characters or fewer.`);
 export const draftSchema = z.object({
@@ -132,7 +133,7 @@ export const emptyPet: Pet = {
   publishName: false,
 };
 export const settingsSchema = z.object({
-  template: z.enum(["urgent", "clean"]),
+  template: z.enum(templateIds),
   paper: z.enum(["a4", "letter"]),
   qr: z.boolean(),
   zoom: z.number().min(1).max(3),

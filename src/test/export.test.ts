@@ -1,6 +1,8 @@
 import { it, expect, vi } from "vitest";
 import { fresh } from "../features/model";
 import { renderPoster, exportPDF } from "../lib/export";
+import { posterDesigns } from "../features/posterDesigns";
+import { noticeHeading } from "../features/content";
 vi.mock("../lib/image", () => ({
   loadImage: vi.fn().mockResolvedValue({ width: 1200, height: 900 }),
   download: vi.fn(),
@@ -98,6 +100,42 @@ it("renders the required export dimensions including long-content and QR variant
   vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(
     "data:image/jpeg;base64,test",
   );
+  for (const design of posterDesigns) {
+    for (const notice of ["lost", "found", "reunited"] as const) {
+      const pet = { ...s.pet, notice };
+      for (const output of ["poster", "square", "story"] as const) {
+        ctx.fillText.mockClear();
+        const canvas = await renderPoster(
+          pet,
+          "local-photo",
+          { ...s.settings, template: design.id, qr: true },
+          output,
+        );
+        expect(canvas.width).toBe(output === "poster" ? 1600 : 1080);
+        expect(canvas.height).toBe(
+          output === "poster" ? 2263 : output === "square" ? 1080 : 1920,
+        );
+        expect(
+          ctx.fillText.mock.calls.some(
+            (call) => call[0] === noticeHeading(pet),
+          ),
+        ).toBe(true);
+        expect(
+          ctx.fillText.mock.calls.every(
+            (call) => Number.isFinite(call[1]) && Number.isFinite(call[2]),
+          ),
+        ).toBe(true);
+      }
+    }
+    const thumbnail = await renderPoster(
+      s.pet,
+      "local-photo",
+      { ...s.settings, template: design.id, paper: "letter" },
+      "poster",
+      240,
+    );
+    expect([thumbnail.width, thumbnail.height]).toEqual([240, 311]);
+  }
   await exportPDF(letter, "letter");
   expect(pdfMocks.addImage).toHaveBeenCalled();
   expect(pdfMocks.output).toHaveBeenCalledWith("blob");

@@ -40,8 +40,8 @@ import {
   caption,
   checklist,
   toggleChecked,
-  noticeHeading,
   filePrefix,
+  posterAccent,
 } from "./features/content";
 import { loadDraft, saveDraft, deleteDraft } from "./lib/storage";
 import { processPhoto, download, validateRestoredPhoto } from "./lib/image";
@@ -52,6 +52,8 @@ import {
   type Output,
 } from "./lib/export";
 import PosterPreview from "./components/PosterPreview";
+import PosterLibrary from "./components/PosterLibrary";
+import { posterDesign } from "./features/posterDesigns";
 import Home from "./screens/Home";
 import type { View } from "./features/navigation";
 import { openPrintWindow, printPoster } from "./lib/print";
@@ -707,37 +709,34 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                       settings={state.settings}
                     />
                   </div>
+                  <PosterLibrary
+                    pet={pet}
+                    photo={state.photo}
+                    settings={state.settings}
+                    disabled={!ready || busy}
+                    onSelect={(template) => updateSettings({ template })}
+                  />
                   <section className="panel export-panel" id="export-panel">
                     <h2>Your complete kit</h2>
                     <p>
                       Print, post and share. One download includes all four
                       formats and your caption.
                     </p>
-                    <div className="template-options">
-                      {(["urgent", "clean"] as const).map((t) => (
-                        <button
-                          aria-pressed={state.settings.template === t}
-                          key={t}
-                          className={
-                            state.settings.template === t
-                              ? "template selected"
-                              : "template"
-                          }
-                          onClick={() => updateSettings({ template: t })}
-                        >
-                          <span
-                            className={`template-swatch ${t} notice-${pet.notice || "lost"}`}
-                          >
-                            {noticeHeading(pet)}
-                          </span>
-                          <strong>
-                            {t === "urgent"
-                              ? "High visibility"
-                              : "Clean & minimal"}
-                          </strong>
-                          {state.settings.template === t && <Check size={16} />}
-                        </button>
-                      ))}
+                    <div className="current-poster-design">
+                      <span
+                        className="current-design-swatch"
+                        style={{
+                          backgroundColor: posterAccent(pet, state.settings),
+                        }}
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <small>Selected design</small>
+                        <strong>
+                          {posterDesign(state.settings.template).name}
+                        </strong>
+                      </div>
+                      <Check size={17} aria-hidden="true" />
                     </div>
                     <label className="field">
                       Paper size
@@ -794,7 +793,9 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                       )}
                       <div className="feedback-prompt">
                         <strong>Help us make PawNotice better</strong>
-                        <span>Did everything work? Tell us what you think.</span>
+                        <span>
+                          Did everything work? Tell us what you think.
+                        </span>
                         <FeedbackLink className="feedback-button" />
                         <small>
                           Opens a form on Tally. No pet details are sent

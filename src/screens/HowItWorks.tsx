@@ -24,7 +24,7 @@ const steps = [
   ],
   [
     "Preview and download",
-    "Choose High visibility or Clean & minimal, then A4 or US Letter. Use Print poster to open your browser’s print dialog, or download the complete ZIP kit with PDF, poster PNG, square image, story image and caption. Individual downloads are also available. For lost and found notices, an optional QR code opens an email or call to your selected contact method.",
+    "Use Explore poster designs below the preview to browse ten designs. Preview a style, then choose Use this design; your photo and details stay in place. Select A4 or US Letter, then print or download your complete ZIP kit with PDF, poster PNG, square image, story image and caption. Individual downloads are also available. For lost and found notices, an optional QR code opens an email or call to your selected contact method.",
   ],
   [
     "Share with your community",

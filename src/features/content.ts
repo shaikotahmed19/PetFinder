@@ -1,6 +1,7 @@
 import type { Pet, Settings } from "./model";
+import { posterDesign } from "./posterDesigns";
 export function posterAccent(p: Pet, s: Settings) {
-  if (s.template === "clean") return "#163f38";
+  if (s.template !== "urgent") return posterDesign(s.template).accent;
   return p.notice === "reunited"
     ? "#36715b"
     : p.notice === "found"
