@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { defaultSettings, type Pet } from "../features/model";
-import { samplePet, samplePhoto } from "../features/sample";
+import { type Pet } from "../features/model";
+import { samplePet, samplePhoto, sampleSettings } from "../features/sample";
 import { caption } from "../features/content";
 import type { Output } from "../lib/export";
 import PosterPreview from "./PosterPreview";
@@ -70,7 +70,7 @@ export default function SampleDemo({ onCreate }: { onCreate: () => void }) {
         <PosterPreview
           pet={pet}
           photo={samplePhoto}
-          settings={defaultSettings}
+          settings={sampleSettings}
           output={output}
         />
       </div>

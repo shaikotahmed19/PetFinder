@@ -3,8 +3,7 @@ import DownloadCounter from "../components/DownloadCounter";
 import { useState } from "react";
 import ClinicCard from "../components/ClinicCard";
 import PosterPreview from "../components/PosterPreview";
-import { samplePet, samplePhoto } from "../features/sample";
-import { defaultSettings } from "../features/model";
+import { samplePet, samplePhoto, sampleSettings } from "../features/sample";
 import SampleDemo from "../components/SampleDemo";
 import {
   ArrowRight,
@@ -52,7 +51,7 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
               <PosterPreview
                 pet={samplePet}
                 photo={samplePhoto}
-                settings={defaultSettings}
+                settings={sampleSettings}
                 output={output}
                 previewWidth={540}
               />
@@ -70,16 +69,6 @@ export default function Home({ navigate }: { navigate: (view: View) => void }) {
             {social ? "View print poster" : "View social image"}{" "}
             <ArrowRight size={16} />
           </button>
-          <small className="photo-credit">
-            Fictional notice · Photo by Elf, edited by Djmirko and FT2.{" "}
-            <a href="https://commons.wikimedia.org/wiki/File:YellowLabradorLooking_new.jpg">
-              Source
-            </a>
-            {" · "}
-            <a href="https://creativecommons.org/licenses/by-sa/3.0/">
-              Sample images licensed CC BY-SA 3.0
-            </a>
-          </small>
         </div>
       </section>
       {demo && <SampleDemo onCreate={() => navigate("create")} />}

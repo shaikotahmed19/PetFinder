@@ -2202,8 +2202,6 @@ textarea.caption-box {
 .sample-spread .poster canvas { aspect-ratio: 210 / 297; }
 .sample-spread .square canvas { aspect-ratio: 1; }
 .sample-spread figcaption { margin-top: 10px; font-weight: 600; }
-.sample-spread .photo-credit { grid-column: 1 / -1; font-size: .74rem; }
-.sample-spread .photo-credit a { text-decoration: underline; }
 .sample-spread .format-flip { display: none; }
 .clinic-card { padding-block: 20px; }
 .clinic-card summary { cursor: pointer; font-weight: 600; }

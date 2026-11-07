@@ -7,7 +7,7 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
       !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src) &&
       !src.startsWith("blob:") &&
       src !== "/sample-pet.svg" &&
-      src !== "/sample-labrador.jpg"
+      src !== "/sample-retriever.jpg"
     ) {
       reject(new Error("Remote or unsupported image sources are not allowed."));
       return;
