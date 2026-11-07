@@ -151,3 +151,10 @@ export const posterDesigns: readonly PosterDesign[] = [
 export function posterDesign(id: TemplateId) {
   return posterDesigns.find((design) => design.id === id) ?? posterDesigns[0];
 }
+export function designUse(id: TemplateId) {
+  if (id === "urgent" || id === "clean" || id === "paper-ink")
+    return "Suggested for print";
+  if (id === "midnight" || id === "little-heart" || id === "coral-call")
+    return "Suggested for social · more colour ink";
+  return "Print & social";
+}

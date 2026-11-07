@@ -34,6 +34,13 @@ export default function SharePanel({
     null,
   );
   const [errorKey, setErrorKey] = useState("");
+  const [deviceSharing, setDeviceSharing] = useState(false);
+  useEffect(() => {
+    setDeviceSharing(
+      typeof navigator.share === "function" &&
+        typeof navigator.canShare === "function",
+    );
+  }, []);
   const key = JSON.stringify({ pet, photo, settings, format });
   useEffect(() => {
     let active = true;
@@ -192,17 +199,19 @@ export default function SharePanel({
         </>
       )}
       <div className="social-buttons">
-        <button
-          type="button"
-          className="outline"
-          disabled={valid && !!photo && !file && errorKey !== key}
-          onClick={shareImage}
-        >
-          <Share2 size={17} />
-          {valid && photo && !file && errorKey !== key
-            ? "Preparing image…"
-            : "Device share menu"}
-        </button>
+        {deviceSharing && (
+          <button
+            type="button"
+            className="outline"
+            disabled={valid && !!photo && !file && errorKey !== key}
+            onClick={shareImage}
+          >
+            <Share2 size={17} />
+            {valid && photo && !file && errorKey !== key
+              ? "Preparing image…"
+              : "Device share menu"}
+          </button>
+        )}
         {file && (
           <button
             type="button"
@@ -213,6 +222,17 @@ export default function SharePanel({
           </button>
         )}
       </div>
+      {!file && valid && photo && errorKey !== key && !deviceSharing && (
+        <p role="status" className="helper">
+          Preparing your image…
+        </p>
+      )}
+      {!deviceSharing && (
+        <p className="helper">
+          Image sharing is unavailable in this browser. Use Save image to keep
+          the selected file.
+        </p>
+      )}
       <p className="helper">
         Device sharing requires a compatible browser and installed app. It does
         not prepare posts on social websites.

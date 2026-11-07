@@ -32,7 +32,7 @@ export default function DownloadCounter() {
           <span>
             {data.mode === "local"
               ? "local test downloads"
-              : "poster & social image downloads"}
+              : "file downloads started"}
           </span>
         </strong>
         <p>

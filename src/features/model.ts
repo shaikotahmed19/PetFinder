@@ -134,6 +134,7 @@ export const emptyPet: Pet = {
 };
 export const settingsSchema = z.object({
   template: z.enum(templateIds),
+  printStyle: z.enum(["color", "ink"]).optional(),
   paper: z.enum(["a4", "letter"]),
   qr: z.boolean(),
   zoom: z.number().min(1).max(3),

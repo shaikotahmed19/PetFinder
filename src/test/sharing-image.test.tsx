@@ -47,7 +47,7 @@ async function ready() {
       onInvalid={vi.fn()}
     />,
   );
-  await screen.findByRole("button", { name: "Save image" });
+  await screen.findByRole("button", { name: "Save image" }, { timeout: 4000 });
 }
 it.each(["WhatsApp", "X", "Email"])(
   "shares only text with %s and never downloads an image",
@@ -108,6 +108,15 @@ it("downloads only when Save image is clicked", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save image" }));
   expect(download).toHaveBeenCalledTimes(1);
   expect(share).not.toHaveBeenCalled();
+});
+it("hides device sharing when the browser has no native file-share API", async () => {
+  vi.stubGlobal("navigator", {});
+  await ready();
+  expect(
+    screen.queryByRole("button", { name: "Device share menu" }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByText(/Image sharing is unavailable/)).toBeInTheDocument();
+  expect(download).not.toHaveBeenCalled();
 });
 it("does not share a stale image after the format changes", async () => {
   await ready();

@@ -5,12 +5,15 @@ vi.mock("../lib/storage", () => ({
   loadDraft: vi.fn().mockResolvedValue(null),
   saveDraft: vi.fn().mockResolvedValue(undefined),
   deleteDraft: vi.fn().mockResolvedValue(undefined),
+  listDraftCopies: vi.fn().mockResolvedValue([]),
+  saveDraftCopy: vi.fn().mockResolvedValue(undefined),
+  removeDraftCopy: vi.fn().mockResolvedValue(undefined),
 }));
 it("opens the maker without registration, reports validation, and checks a search step", async () => {
   window.scrollTo = vi.fn();
   render(<App />);
   fireEvent.click(
-    screen.getByRole("link", { name: "Create a Missing Pet Poster" }),
+    screen.getByRole("link", { name: "Create a pet poster" }),
   );
   await waitFor(() =>
     expect(screen.getByLabelText("Pet name")).not.toBeDisabled(),

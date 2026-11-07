@@ -1,14 +1,10 @@
 import QRCode from "qrcode";
 
 import type { Pet, Settings } from "../features/model";
-import {
-  posterData,
-  contactAction,
-  noticeHeading,
-  posterAccent,
-} from "../features/content";
+import { posterData, contactAction, posterAccent } from "../features/content";
 import { loadImage, download } from "./image";
 import { posterDesign } from "../features/posterDesigns";
+import { posterWords } from "../features/posterCopy";
 export type Output = "poster" | "square" | "story";
 export async function renderPoster(
   p: Pet,
@@ -20,7 +16,21 @@ export async function renderPoster(
   const reunited = p.notice === "reunited";
   const found = p.notice === "found";
   s = { ...s, qr: s.qr && !reunited };
-  const design = posterDesign(s.template);
+  const monochrome = output === "poster" && s.printStyle === "ink";
+  const design = monochrome
+    ? {
+        ...posterDesign(s.template),
+        paper: "#ffffff",
+        ink: "#202020",
+        accent: "#202020",
+        layout: "banner" as const,
+        font: "Arial" as const,
+        centered: false,
+      }
+    : posterDesign(s.template);
+  const words = posterWords(p);
+  const bodyFont = "Arial";
+  const titleFont = design.font;
   const originalWidth = output === "poster" ? 1600 : 1080;
   const originalHeight =
     output === "square"
@@ -42,7 +52,7 @@ export async function renderPoster(
   const pad = design.layout === "frame" ? 82 : 64,
     inner = 1080 - pad * 2;
   const ink = design.ink,
-    accent = posterAccent(p, s);
+    accent = monochrome ? design.accent : posterAccent(p, s);
   const d = posterData(p);
   ctx.fillStyle = design.paper;
   ctx.fillRect(0, 0, 1080, H);
@@ -54,17 +64,22 @@ export async function renderPoster(
   let y = 220;
   ctx.textAlign = "center";
   ctx.fillStyle = accent;
-  if (design.layout === "banner" || design.layout === "bold") {
+  if (monochrome) {
+    ctx.font = `900 68px ${bodyFont}`;
+    ctx.fillText(words.heading, 540, 99, inner);
+    ctx.fillRect(pad, 138, inner, 2);
+    y = 176;
+  } else if (design.layout === "banner" || design.layout === "bold") {
     ctx.fillRect(0, 0, 1080, 140);
     ctx.fillStyle = design.layout === "bold" ? design.paper : "white";
-    ctx.font = "900 76px Arial";
-    ctx.fillText(noticeHeading(p), 540, 99);
+    ctx.font = `900 68px ${bodyFont}`;
+    ctx.fillText(words.heading, 540, 99, 1010);
     y = 176;
     if (design.layout === "bold") {
       ctx.fillStyle = accent;
       ctx.fillRect(22, 162, 5, H - 192);
       ctx.fillRect(1053, 162, 5, H - 192);
-      ctx.font = "700 18px Arial";
+      ctx.font = `700 18px ${bodyFont}`;
       ctx.fillText(tagline, 540, 183);
       y = 220;
     }
@@ -72,10 +87,10 @@ export async function renderPoster(
     const ribbon = design.layout === "ribbon";
     ctx.fillRect(ribbon ? 32 : pad, 36, ribbon ? 1016 : inner, 112);
     ctx.fillStyle = "white";
-    ctx.font = "900 72px Arial";
-    ctx.fillText(noticeHeading(p), 540, 116);
+    ctx.font = `900 64px ${bodyFont}`;
+    ctx.fillText(words.heading, 540, 116, inner - 24);
     ctx.fillStyle = accent;
-    ctx.font = "700 17px Arial";
+    ctx.font = `700 17px ${bodyFont}`;
     ctx.fillText(
       ribbon ? tagline : "A NEIGHBORHOOD THAT LOOKS OUT FOR EACH OTHER.",
       540,
@@ -97,8 +112,8 @@ export async function renderPoster(
       ctx.fillRect(pad, 172, inner, 2);
     } else if (design.layout === "sunrise") {
       ctx.fillRect(0, 0, 1080, 16);
-      ctx.font = "26px Georgia";
-      ctx.fillText("A LITTLE HOPE GOES A LONG WAY", 540, 59);
+      ctx.font = `26px ${titleFont}`;
+      ctx.fillText("A LITTLE HOPE GOES A LONG WAY", 540, 59, inner);
     } else if (design.layout === "soft") {
       ctx.font = "38px Georgia";
       ctx.fillText("♥", 540, 59);
@@ -106,35 +121,50 @@ export async function renderPoster(
       ctx.fillRect(24, 24, 10, H - 48);
       ctx.fillRect(pad, 146, 126, 8);
     } else {
-      ctx.font = "700 17px Arial";
+      ctx.font = `700 17px ${bodyFont}`;
       ctx.fillText(tagline, 540, 48);
       ctx.fillRect(450, 173, 180, 2);
     }
-    ctx.font = `700 ${design.layout === "frame" ? 70 : 76}px ${design.font}`;
+    ctx.font = `700 ${design.layout === "frame" ? 64 : 68}px ${titleFont}`;
     ctx.textAlign = design.layout === "coral" ? "left" : "center";
-    ctx.fillText(noticeHeading(p), design.layout === "coral" ? pad : 540, 130);
+    ctx.fillText(
+      words.heading,
+      design.layout === "coral" ? pad : 540,
+      130,
+      inner,
+    );
     if (design.layout !== "editorial" && design.layout !== "frame") {
-      ctx.font = "700 17px Arial";
+      ctx.font = `700 17px ${bodyFont}`;
       ctx.fillText(tagline, design.layout === "coral" ? pad : 540, 186);
     }
   }
   ctx.textAlign = "left";
   function lines(text: string, size: number, bold = false, maxWidth = inner) {
-    ctx.font = `${bold ? "700" : "400"} ${size}px ${bold && size > 40 ? design.font : "Arial"}`;
+    ctx.font = `${bold ? "700" : "400"} ${size}px ${bold && size > 40 ? titleFont : bodyFont}`;
     const out: string[] = [];
     let line = "";
     for (const word of text.split(/\s+/)) {
       let rest = word;
       while (ctx.measureText(rest).width > maxWidth) {
-        let cut = rest.length - 1;
-        while (cut > 1 && ctx.measureText(rest.slice(0, cut)).width > maxWidth)
+        const graphemes = Array.from(
+          new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(
+            rest,
+          ),
+          (part) => part.segment,
+        );
+        let cut = graphemes.length - 1;
+        if (cut < 1) break;
+        while (
+          cut > 1 &&
+          ctx.measureText(graphemes.slice(0, cut).join("")).width > maxWidth
+        )
           cut--;
         if (line) {
           out.push(line);
           line = "";
         }
-        out.push(rest.slice(0, cut));
-        rest = rest.slice(cut);
+        out.push(graphemes.slice(0, cut).join(""));
+        rest = graphemes.slice(cut).join("");
       }
       const test = line ? line + " " + rest : rest;
       if (ctx.measureText(test).width > maxWidth && line) {
@@ -148,13 +178,10 @@ export async function renderPoster(
   const compact = output === "square";
   const size = compact ? 26 : 30;
   const nameLines = lines(d.name, compact ? 52 : 68, true);
-  const descriptionLines = lines(
-    reunited ? "Safe at home. Thank you for helping." : d.description,
-    size,
-  );
+  const descriptionLines = lines(reunited ? words.safe : d.description, size);
   const locationLines = reunited
     ? []
-    : lines((found ? "Found near: " : "Last seen: ") + d.location, size, true);
+    : lines(words.location + ": " + d.location, size, true);
   const dateLines = reunited ? [] : lines(d.date, size);
   const featureLines = reunited ? [] : lines(d.features, size);
   const additionalLines = d.additional ? lines(d.additional, size) : [];
@@ -204,6 +231,7 @@ export async function renderPoster(
   const overflowX = rw * fit - inner,
     overflowY = rh * fit - photoH;
   ctx.translate((0.5 - s.x / 100) * overflowX, (0.5 - s.y / 100) * overflowY);
+  if (monochrome) ctx.filter = "grayscale(1)";
   ctx.drawImage(
     im,
     (-im.width * fit) / 2,
@@ -212,6 +240,7 @@ export async function renderPoster(
     im.height * fit,
   );
   ctx.restore();
+  // Canvas filters affect only the pet photo; QR and lettering stay crisp.
   y += photoH + 30;
   // Fit all text together for worst-case long descriptions without clipping.
   const remaining = H - y - (design.layout === "frame" ? 75 : 45);
@@ -228,7 +257,7 @@ export async function renderPoster(
     gap = 10,
     alignCenter = design.centered,
   ) {
-    ctx.font = `${bold ? "700" : "400"} ${font}px ${font > 40 ? design.font : "Arial"}`;
+    ctx.font = `${bold ? "700" : "400"} ${font}px ${font > 40 ? titleFont : bodyFont}`;
     for (const line of arr) {
       ty += font * 1.2;
       ctx.textAlign = alignCenter ? "center" : "left";
@@ -243,17 +272,7 @@ export async function renderPoster(
   write(featureLines, size);
   write(additionalLines, size);
   ctx.fillStyle = accent;
-  write(
-    [
-      reunited
-        ? "A COMMUNITY THAT CARES. THANK YOU."
-        : found
-          ? "IS THIS YOUR PET? PLEASE GET IN TOUCH."
-          : "SEEN THEM? PLEASE GET IN TOUCH.",
-    ],
-    compact ? 23 : 28,
-    true,
-  );
+  write(lines(words.contact, compact ? 23 : 28, true), compact ? 23 : 28, true);
   ctx.fillStyle = ink;
   const contactY = ty;
   // QR codes reserve the right edge, so contact text stays left-aligned.
@@ -267,25 +286,18 @@ export async function renderPoster(
     });
     const q = await loadImage(qr);
     ctx.drawImage(q, inner - 160, contactY - 15, 150, 150);
-    ctx.font = "18px Arial";
-    ctx.fillText(
-      p.preferred === "email" ? "Scan to email" : "Scan to call",
-      inner - 160,
-      contactY + 155,
-    );
+    ctx.font = `16px ${bodyFont}`;
+    ctx.fillText(words.qr, inner - 160, contactY + 155, 160);
   }
   ctx.restore();
   ctx.fillStyle = design.layout === "bold" ? "#d2dce3" : ink;
-  ctx.font = "19px Arial";
+  ctx.font = `19px ${bodyFont}`;
   ctx.textAlign = "center";
   ctx.fillText(
-    reunited
-      ? "Please update earlier posts and remove missing-pet posters."
-      : found
-        ? "Please provide proof of ownership when getting in touch."
-        : "Please do not chase. Note the location and contact the owner.",
+    words.footer,
     540,
     H - (design.layout === "frame" ? 48 : 22),
+    inner,
   );
   return c;
 }

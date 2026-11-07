@@ -4,6 +4,7 @@ import type { Pet, Settings } from "../features/model";
 import {
   posterDesign,
   posterDesigns,
+  designUse,
   type TemplateId,
 } from "../features/posterDesigns";
 import PosterPreview from "./PosterPreview";
@@ -153,7 +154,7 @@ export default function PosterLibrary({
             <section className="library-collection" aria-label="Poster designs">
               <div className="library-collection-heading">
                 <strong>The collection</strong>
-                <span>10 designs · ready to print</span>
+                <span>10 designs · print & social</span>
               </div>
               <div className="library-grid">
                 {posterDesigns.map((design, index) => (
@@ -175,6 +176,7 @@ export default function PosterLibrary({
                         settings={{
                           ...settings,
                           template: design.id,
+                          printStyle: "color",
                           qr: false,
                         }}
                         previewWidth={240}
@@ -190,6 +192,7 @@ export default function PosterLibrary({
                       )}
                     </span>
                     <span className="library-tile-mood">{design.mood}</span>
+                    <span className="library-use">{designUse(design.id)}</span>
                   </button>
                 ))}
               </div>
@@ -202,7 +205,11 @@ export default function PosterLibrary({
                 <PosterPreview
                   pet={previewPet}
                   photo={photo || "/sample-pet.svg"}
-                  settings={{ ...settings, template: selected }}
+                  settings={{
+                    ...settings,
+                    template: selected,
+                    printStyle: "color",
+                  }}
                   previewWidth={640}
                 />
               </div>
@@ -212,8 +219,10 @@ export default function PosterLibrary({
                 </span>
                 <h3>{selectedDesign.name}</h3>
                 <p>{selectedDesign.note}</p>
+                <p className="library-use">{designUse(selected)}</p>
                 <small>
-                  Your photo, details and crop settings stay with you.
+                  Your photo, details and crop settings stay with you. Selecting
+                  a design returns the print poster to colour.
                 </small>
                 {!photo && (
                   <small>

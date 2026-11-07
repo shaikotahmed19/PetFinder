@@ -1,52 +1,14 @@
-import { useEffect, useState } from "react";
-import {
-  defaultSettings,
-  emptyPet,
-  localDate,
-  type Pet,
-} from "../features/model";
+import { useState } from "react";
+import { defaultSettings, type Pet } from "../features/model";
+import { samplePet, samplePhoto } from "../features/sample";
 import { caption } from "../features/content";
-import { loadImage } from "../lib/image";
 import type { Output } from "../lib/export";
 import PosterPreview from "./PosterPreview";
 
 export default function SampleDemo({ onCreate }: { onCreate: () => void }) {
-  const [photo, setPhoto] = useState<string | null>(null);
-  const [error, setError] = useState("");
   const [notice, setNotice] = useState<Pet["notice"]>("lost");
   const [output, setOutput] = useState<Output>("poster");
-  useEffect(() => {
-    let active = true;
-    loadImage("/sample-pet.svg")
-      .then((image) => {
-        const c = document.createElement("canvas");
-        c.width = 1000;
-        c.height = 700;
-        c.getContext("2d")!.drawImage(image, 0, 0);
-        if (active) setPhoto(c.toDataURL("image/jpeg", 0.9));
-      })
-      .catch(() => {
-        if (active)
-          setError(
-            "The sample could not load. You can still create your own poster.",
-          );
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-  const pet: Pet = {
-    ...emptyPet,
-    notice,
-    name: "Charlie",
-    color: "Golden brown",
-    features: "Green collar and white muzzle.",
-    date: localDate(),
-    area: "Sample Park",
-    city: "Example City",
-    country: "United States",
-    email: "sample@example.com",
-  };
+  const pet = { ...samplePet, notice };
   return (
     <section
       className="sample-demo shell"
@@ -76,8 +38,8 @@ export default function SampleDemo({ onCreate }: { onCreate: () => void }) {
           ))}
         </div>
         <p className="sample-disclaimer">
-          Sample illustration and fictional details. This is not a real
-          missing-pet report.
+          Sample photo and fictional details. This is not a real missing-pet
+          report.
         </p>
         <details className="sample-caption-details">
           <summary>See the matching caption</summary>
@@ -104,16 +66,13 @@ export default function SampleDemo({ onCreate }: { onCreate: () => void }) {
           ))}
         </div>
         <span className="sample-badge">SAMPLE</span>
-        {photo ? (
-          <PosterPreview
-            pet={pet}
-            photo={photo}
-            settings={defaultSettings}
-            output={output}
-          />
-        ) : (
-          <p role="status">{error || "Loading sample…"}</p>
-        )}
+
+        <PosterPreview
+          pet={pet}
+          photo={samplePhoto}
+          settings={defaultSettings}
+          output={output}
+        />
       </div>
     </section>
   );

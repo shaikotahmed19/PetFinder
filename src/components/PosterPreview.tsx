@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { renderPoster, type Output } from "../lib/export";
 import { noticeHeading, posterAccent } from "../features/content";
+import { posterWords } from "../features/posterCopy";
 import type { Pet, Settings } from "../features/model";
 import { posterDesign } from "../features/posterDesigns";
 export default function PosterPreview({
@@ -39,7 +40,17 @@ export default function PosterPreview({
       active = false;
     };
   }, [pet, photo, settings, output, previewWidth]);
-  const design = posterDesign(settings.template);
+  const monochrome = output === "poster" && settings.printStyle === "ink";
+  const design = monochrome
+    ? {
+        ...posterDesign(settings.template),
+        paper: "#ffffff",
+        ink: "#202020",
+        layout: "banner",
+        font: "Arial",
+      }
+    : posterDesign(settings.template);
+  const accent = monochrome ? "#202020" : posterAccent(pet, settings);
   return photo ? (
     <>
       <canvas
@@ -57,25 +68,27 @@ export default function PosterPreview({
       style={{
         backgroundColor: design.paper,
         color: design.ink,
-        fontFamily: design.font,
+        fontFamily: `${design.font}, sans-serif`,
       }}
     >
       <span
         style={{
-          backgroundColor: ["banner", "bold", "notice", "ribbon"].includes(
-            design.layout,
-          )
-            ? posterAccent(pet, settings)
-            : "transparent",
-          color: ["banner", "notice", "ribbon"].includes(design.layout)
-            ? "#ffffff"
-            : design.layout === "bold"
-              ? design.paper
-              : posterAccent(pet, settings),
-          fontFamily: design.font,
+          backgroundColor:
+            !monochrome &&
+            ["banner", "bold", "notice", "ribbon"].includes(design.layout)
+              ? accent
+              : "transparent",
+          color: monochrome
+            ? accent
+            : ["banner", "notice", "ribbon"].includes(design.layout)
+              ? "#ffffff"
+              : design.layout === "bold"
+                ? design.paper
+                : accent,
+          fontFamily: `${design.font}, sans-serif`,
         }}
       >
-        {noticeHeading(pet)}
+        {posterWords(pet).heading}
       </span>
       <div className="photo-placeholder">
         Your pet’s photo

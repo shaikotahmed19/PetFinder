@@ -24,7 +24,7 @@ const steps = [
   ],
   [
     "Preview and download",
-    "Use Explore poster designs below the preview to browse ten designs. Preview a style, then choose Use this design; your photo and details stay in place. Select A4 or US Letter, then print or download your complete ZIP kit with PDF, poster PNG, square image, story image and caption. Individual downloads are also available. For lost and found notices, an optional QR code opens an email or call to your selected contact method.",
+    "Use Explore poster designs below the preview to browse ten designs; your photo and details stay in place. Select A4 or US Letter and colour or black-and-white print appearance. Download PDF or choose Print poster. Open More formats for poster PNG, a complete ZIP kit and optional contact QR. Social images retain the selected colour design.",
   ],
   [
     "Share with your community",
@@ -36,7 +36,7 @@ const steps = [
   ],
   [
     "Keep a backup of your progress",
-    "Your draft, photo, settings, checklist, and notes save in this browser. Use Privacy & saved data to export a JSON backup, restore it later, or delete the saved draft. Keep backups private because they include your photo and contact details.",
+    "Your draft, photo, settings, checklist, and notes save in this browser. The maker can also keep up to six local draft copies. Loading a copy requires confirmation before replacing the editor. Use Privacy & saved data to export the current draft as a JSON backup, restore it later, or delete all saved drafts. Backups do not include the entire copy library. Keep them private because they include your photo and contact details.",
   ],
 ];
 export default function HowItWorks({

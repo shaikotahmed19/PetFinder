@@ -1,3 +1,8 @@
+import PosterChecks from "./components/PosterChecks";
+import SavedDrafts from "./components/SavedDrafts";
+import NextSteps from "./components/NextSteps";
+import { searchSteps, guidanceSources } from "./features/searchGuidance";
+import "./product-refinements.css";
 import BrandLogo from "./components/BrandLogo";
 import FeedbackLink from "./components/FeedbackLink";
 import PetTypePicker from "./components/PetTypePicker";
@@ -38,7 +43,6 @@ import {
 } from "./features/model";
 import {
   caption,
-  checklist,
   toggleChecked,
   filePrefix,
   posterAccent,
@@ -159,7 +163,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
   }
   async function output(type: Output | "pdf" | "kit") {
     await run(async () => {
-      if (!(await form.trigger())) {
+      if (!(await form.trigger(undefined, { shouldFocus: true }))) {
         setStatus("Please check the highlighted fields in your pet details.");
         setView("create");
         return;
@@ -211,7 +215,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
   function printCurrentPoster() {
     const details = form.getValues();
     if (!petSchema.safeParse(details).success) {
-      void form.trigger();
+      void form.trigger(undefined, { shouldFocus: true });
       setStatus("Complete the required pet details before printing.");
       return;
     }
@@ -280,6 +284,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
       )}
     </div>
   );
+  const checklist = searchSteps(pet);
   const checkedCount = checklist.filter(([id]) =>
     state.checked.includes(id),
   ).length;
@@ -336,7 +341,9 @@ export default function App({ initialView }: { initialView?: View } = {}) {
         {view === "create" && (
           <section className="shell workspace">
             <div className="page-heading">
-              <div className="eyebrow">YOUR FIRST STEP TOWARD HOME</div>
+              <div className="eyebrow">
+                YOUR PHOTO. YOUR POSTER. YOUR NEXT STEP.
+              </div>
               <h1>
                 {pet.notice === "reunited"
                   ? "Let’s make a thank-you card."
@@ -355,6 +362,19 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                   : "Loading your saved draft…"}
               </span>
             </div>
+            <SavedDrafts
+              state={state}
+              disabled={!ready || busy}
+              onRestore={async (draft) => {
+                await saveDraft(draft);
+                setState(draft);
+                form.reset(draft.pet);
+                setGenerated(false);
+                setStatus(
+                  "Saved draft loaded. Review its details before exporting.",
+                );
+              }}
+            />
             <div className="editor-grid">
               <form
                 noValidate
@@ -366,7 +386,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                     }
                     setGenerated(true);
                     setStatus(
-                      "Your kit is ready. Download everything together or choose an individual file.",
+                      "Your poster is ready. Download a PDF, print it, or save a social image below.",
                     );
                     document
                       .getElementById("export-panel")
@@ -453,65 +473,68 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                       />
                     </label>
                     {state.photo && (
-                      <div className="crop-controls">
-                        <label>
-                          Zoom
-                          <input
-                            type="range"
-                            min="1"
-                            max="3"
-                            step=".05"
-                            value={state.settings.zoom}
-                            onChange={(e) =>
-                              updateSettings({ zoom: +e.target.value })
+                      <details className="photo-adjustments">
+                        <summary>Adjust photo (optional)</summary>
+                        <div className="crop-controls">
+                          <label>
+                            Zoom
+                            <input
+                              type="range"
+                              min="1"
+                              max="3"
+                              step=".05"
+                              value={state.settings.zoom}
+                              onChange={(e) =>
+                                updateSettings({ zoom: +e.target.value })
+                              }
+                            />
+                          </label>
+                          <label>
+                            Horizontal position
+                            <input
+                              type="range"
+                              min="0"
+                              max="100"
+                              value={state.settings.x}
+                              onChange={(e) =>
+                                updateSettings({ x: +e.target.value })
+                              }
+                            />
+                          </label>
+                          <label>
+                            Vertical position
+                            <input
+                              type="range"
+                              min="0"
+                              max="100"
+                              value={state.settings.y}
+                              onChange={(e) =>
+                                updateSettings({ y: +e.target.value })
+                              }
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            className="outline small"
+                            onClick={() =>
+                              updateSettings({
+                                rotation: (state.settings.rotation + 90) % 360,
+                              })
                             }
-                          />
-                        </label>
-                        <label>
-                          Horizontal position
-                          <input
-                            type="range"
-                            min="0"
-                            max="100"
-                            value={state.settings.x}
-                            onChange={(e) =>
-                              updateSettings({ x: +e.target.value })
+                          >
+                            <RotateCw size={16} /> Rotate photo
+                          </button>
+                          <button
+                            type="button"
+                            className="text-button"
+                            onClick={() =>
+                              setState((s) => ({ ...s, photo: null }))
                             }
-                          />
-                        </label>
-                        <label>
-                          Vertical position
-                          <input
-                            type="range"
-                            min="0"
-                            max="100"
-                            value={state.settings.y}
-                            onChange={(e) =>
-                              updateSettings({ y: +e.target.value })
-                            }
-                          />
-                        </label>
-                        <button
-                          type="button"
-                          className="outline small"
-                          onClick={() =>
-                            updateSettings({
-                              rotation: (state.settings.rotation + 90) % 360,
-                            })
-                          }
-                        >
-                          <RotateCw size={16} /> Rotate photo
-                        </button>
-                        <button
-                          type="button"
-                          className="text-button"
-                          onClick={() =>
-                            setState((s) => ({ ...s, photo: null }))
-                          }
-                        >
-                          Remove photo
-                        </button>
-                      </div>
+                          >
+                            Remove photo
+                          </button>
+                        </div>
+                      </details>
                     )}
                   </section>
                   <section className="panel">
@@ -587,8 +610,8 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                                 : "Where were they last seen?"}
                             </h2>
                             <p>
-                              A general area is enough. Don’t include your home
-                              address.
+                              A general area or nearby landmark is enough. Don’t
+                              include your home address.
                             </p>
                           </div>
                         </div>
@@ -623,7 +646,8 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                           <span>
                             Selected details will be visible on posters, social
                             images, and captions. Use a contact method you feel
-                            safe sharing.
+                            safe sharing. Never share verification codes or send
+                            money to an unverified claimant.
                           </span>
                         </div>
                         <div className="form-grid">
@@ -675,7 +699,10 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                         </div>
                         <p className="helper">
                           At least one valid email or phone number must be
-                          selected for publication.
+                          selected for publication. Published details can be
+                          copied by anyone.{" "}
+                          {pet.notice === "found" &&
+                            "Keep a few identifying details private to verify an owner."}
                         </p>
                       </section>
                     </>
@@ -714,13 +741,15 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                     photo={state.photo}
                     settings={state.settings}
                     disabled={!ready || busy}
-                    onSelect={(template) => updateSettings({ template })}
+                    onSelect={(template) =>
+                      updateSettings({ template, printStyle: "color" })
+                    }
                   />
                   <section className="panel export-panel" id="export-panel">
-                    <h2>Your complete kit</h2>
+                    <h2>Print or download your poster</h2>
                     <p>
-                      Print, post and share. One download includes all four
-                      formats and your caption.
+                      Choose a paper size, review your preview, then download a
+                      PDF or print.
                     </p>
                     <div className="current-poster-design">
                       <span
@@ -752,57 +781,80 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                         <option value="letter">US Letter · 8.5 × 11 in</option>
                       </select>
                     </label>
-                    {pet.notice !== "reunited" && (
-                      <>
-                        <label className="check-label">
-                          <input
-                            type="checkbox"
-                            checked={state.settings.qr}
-                            onChange={(e) =>
-                              updateSettings({ qr: e.target.checked })
-                            }
-                          />
-                          Add a contact QR code
-                        </label>
-                        <p className="helper">
-                          The QR code opens{" "}
-                          {pet.preferred === "phone"
-                            ? "a call to your selected phone number"
-                            : "an email to your selected email address"}
-                          . It does not open a pet profile.
-                        </p>
-                      </>
-                    )}
-                    <div className="kit-download">
+                    <div className="form-grid output-options">
+                      <label className="field">
+                        Print appearance
+                        <select
+                          value={state.settings.printStyle || "color"}
+                          onChange={(e) =>
+                            updateSettings({
+                              printStyle: e.target.value as "color" | "ink",
+                            })
+                          }
+                        >
+                          <option value="color">
+                            Selected design · colour
+                          </option>
+                          <option value="ink">
+                            Black & white · simple layout
+                          </option>
+                        </select>
+                      </label>
+                    </div>
+                    <p className="helper">
+                      Black & white uses a white page and grayscale photo for
+                      the print poster; social images keep your selected design.
+                    </p>
+                    <PosterChecks
+                      pet={pet}
+                      photo={state.photo}
+                      settings={state.settings}
+                    />
+                    <details className="export-extras">
+                      <summary>More formats & optional QR code</summary>
                       <button
-                        className="button full"
+                        className="outline"
+                        disabled={busy || !ready}
+                        onClick={() => void output("poster")}
+                      >
+                        Download poster PNG
+                      </button>
+                      <button
+                        className="outline"
                         disabled={busy || !ready}
                         onClick={() => void output("kit")}
                       >
-                        <Download size={18} />
+                        <Download size={17} />
                         {kitProgress || "Download complete kit · ZIP"}
                       </button>
                       <p className="helper">
-                        PDF + poster PNG + square image + story image + caption.
-                        Includes your selected paper size.
+                        ZIP includes PDF, poster PNG, square and story images,
+                        and caption.txt.
                       </p>
-                      {kitProgress && (
-                        <p role="status" aria-live="polite">
-                          {kitProgress}
-                        </p>
+                      {kitProgress && <p role="status">{kitProgress}</p>}
+                      {pet.notice !== "reunited" && (
+                        <>
+                          <label className="check-label">
+                            <input
+                              type="checkbox"
+                              checked={state.settings.qr}
+                              onChange={(e) =>
+                                updateSettings({ qr: e.target.checked })
+                              }
+                            />
+                            Add a contact QR code
+                          </label>
+                          <p className="helper">
+                            The QR opens{" "}
+                            {pet.preferred === "phone"
+                              ? "a call to your selected phone number"
+                              : "an email to your selected email address"}
+                            . It does not open a pet profile or collect
+                            sightings.
+                          </p>
+                        </>
                       )}
-                      <div className="feedback-prompt">
-                        <strong>Help us make PawNotice better</strong>
-                        <span>
-                          Did everything work? Tell us what you think.
-                        </span>
-                        <FeedbackLink className="feedback-button" />
-                        <small>
-                          Opens a form on Tally. No pet details are sent
-                          automatically.
-                        </small>
-                      </div>
-                    </div>
+                    </details>
                     <div className="download-actions">
                       <button
                         disabled={busy || !ready}
@@ -810,13 +862,6 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                         onClick={() => void output("pdf")}
                       >
                         <Download size={17} /> Download PDF
-                      </button>
-                      <button
-                        disabled={busy || !ready}
-                        className="outline"
-                        onClick={() => void output("poster")}
-                      >
-                        Download PNG
                       </button>
                       <button
                         type="button"
@@ -832,15 +877,6 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                       connected printer or save as PDF. Uses the selected paper
                       size.
                     </p>
-                    <SharePanel
-                      pet={pet}
-                      photo={state.photo}
-                      settings={state.settings}
-                      poster
-                      onInvalid={() => {
-                        void form.trigger();
-                      }}
-                    />
                     {generated && (
                       <p className="success">
                         <Check size={16} /> Your details are ready for export.
@@ -860,22 +896,6 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                     <p className="helper">
                       Download an image, then share it with your local groups.
                     </p>
-                    <div className="social-buttons">
-                      <button
-                        className="outline"
-                        disabled={busy}
-                        onClick={() => void output("square")}
-                      >
-                        Square · 1080 × 1080
-                      </button>
-                      <button
-                        className="outline"
-                        disabled={busy}
-                        onClick={() => void output("story")}
-                      >
-                        Story · 1080 × 1920
-                      </button>
-                    </div>
                     <label className="field">
                       Your social caption
                       <CaptionBox value={caption(pet)} />
@@ -885,7 +905,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                         className="outline"
                         onClick={() =>
                           void run(async () => {
-                            if (!(await form.trigger())) {
+                            if (!(await form.trigger(undefined, { shouldFocus: true }))) {
                               setStatus(
                                 "Complete your pet details before copying a public caption.",
                               );
@@ -913,7 +933,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                       photo={state.photo}
                       settings={state.settings}
                       onInvalid={() => {
-                        void form.trigger();
+                        void form.trigger(undefined, { shouldFocus: true });
                       }}
                     />
                     {captionFallback && (
@@ -923,6 +943,16 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                       </p>
                     )}
                   </section>
+                  <NextSteps pet={pet} navigate={navigate} />
+                  <div className="feedback-prompt">
+                    <strong>Was it easy to make your poster?</strong>
+                    <span>Tell us what worked or what got in your way.</span>
+                    <FeedbackLink className="feedback-button" />
+                    <small>
+                      Optional feedback on Tally. No pet details are sent
+                      automatically.
+                    </small>
+                  </div>
                 </div>
               </aside>
             </div>
@@ -931,9 +961,26 @@ export default function App({ initialView }: { initialView?: View } = {}) {
         {view === "checklist" && (
           <section className="shell narrow workspace">
             <div className="eyebrow">ONE STEP AT A TIME</div>
-            <h1>Your search checklist.</h1>
+            <h1>
+              {pet.notice === "found"
+                ? "Your found-pet checklist."
+                : pet.notice === "reunited"
+                  ? "Your follow-up checklist."
+                  : "Your search checklist."}
+            </h1>
             <p className="lead">
-              Take a breath. Start nearby, and work through what you can.
+              {pet.notice === "found"
+                ? "Start safely, check local reports, and verify anyone claiming ownership."
+                : pet.notice === "reunited"
+                  ? "Let your community know and close earlier reports."
+                  : "Take a breath. Start nearby, and work through what you can."}
+            </p>
+            <p className="helper">
+              For your current {pet.notice || "lost"} {pet.type.toLowerCase()}{" "}
+              notice.{" "}
+              <AppLink view="create" navigate={navigate}>
+                Change notice details
+              </AppLink>
             </p>
             <div className="progress-panel">
               <div>
@@ -972,7 +1019,13 @@ export default function App({ initialView }: { initialView?: View } = {}) {
               ))}
             </div>
             <section className="panel">
-              <h2>Sighting notes</h2>
+              <h2>
+                {pet.notice === "found"
+                  ? "Contact & handover notes"
+                  : pet.notice === "reunited"
+                    ? "Follow-up notes"
+                    : "Sighting notes"}
+              </h2>
               <label className="field">
                 Times, general locations, and helpful details
                 <textarea
@@ -990,13 +1043,35 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                 poster.
               </p>
             </section>
+            <details className="panel guidance-sources">
+              <summary>Guidance sources & regional limits</summary>
+              <p>
+                General information, not veterinary advice or a substitute for
+                local reporting rules. Adapted from the resources below;
+                reviewed 4 November 2026.
+              </p>
+              <ul>
+                {guidanceSources.map((source) => (
+                  <li key={source.url}>
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {source.title} ↗
+                    </a>
+                    <small>{source.scope}</small>
+                  </li>
+                ))}
+              </ul>
+            </details>
             <div className="notice">
               If a person or animal is in immediate physical danger, contact the
               appropriate local authority or emergency service. Search safely
               and respect private property.
             </div>
             <AppLink className="button" view="create" navigate={navigate}>
-              Create your missing pet poster <ArrowRight size={17} />
+              Back to your poster <ArrowRight size={17} />
             </AppLink>
           </section>
         )}
@@ -1012,11 +1087,12 @@ export default function App({ initialView }: { initialView?: View } = {}) {
               <h2>What’s saved here</h2>
               <p>
                 Pet details, a resized copy of your photo, poster settings,
-                checklist progress, and sighting notes are saved in your browser
-                using local storage technology (IndexedDB). Your pet details are
-                never sent to the counter. Anonymous download events contain
-                only a random event ID and file format. Your theme preference is
-                saved separately in local storage.
+                checklist progress, sighting notes and any saved draft copies
+                are saved in your browser using local storage technology
+                (IndexedDB). Your pet details are never sent to the counter.
+                Anonymous download events contain only a random event ID and
+                file format. Your theme preference is saved separately in local
+                storage.
               </p>
               <p>
                 Data is only available in this browser on this device. Clearing
@@ -1122,8 +1198,9 @@ export default function App({ initialView }: { initialView?: View } = {}) {
               ) : (
                 <div className="delete-confirm">
                   <p>
-                    Delete your draft, photo, settings, and checklist from this
-                    browser? Download a backup first if you need one.
+                    Delete your current draft, saved copies, photos, settings,
+                    and checklist from this browser? Download a backup first if
+                    you need one.
                   </p>
                   <button
                     className="danger-button"

@@ -2186,3 +2186,32 @@ textarea.caption-box {
   background: #303c32;
   color: #c7cec7;
 }
+
+.sample-spread {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: clamp(14px, 2vw, 30px);
+  border-radius: 16px;
+  background: var(--soft);
+}
+.sample-spread figure { margin: 0; min-width: 0; }
+.sample-spread canvas { width: 100%; display: block; height: auto; box-shadow: 0 4px 18px #14291c24; }
+.sample-spread .poster canvas { aspect-ratio: 210 / 297; }
+.sample-spread .square canvas { aspect-ratio: 1; }
+.sample-spread figcaption { margin-top: 10px; font-weight: 600; }
+.sample-spread .photo-credit { grid-column: 1 / -1; font-size: .74rem; }
+.sample-spread .photo-credit a { text-decoration: underline; }
+.sample-spread .format-flip { display: none; }
+.clinic-card { padding-block: 20px; }
+.clinic-card summary { cursor: pointer; font-weight: 600; }
+.clinic-card p { margin-block: 8px; }
+@media (max-width: 650px) {
+  .sample-spread { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .sample-spread figure { width: min(100%, 300px); }
+  .sample-spread .format-flip { display: inline-flex; }
+  .sample-spread[data-social="false"] .square,
+  .sample-spread[data-social="true"] .poster { display: none; }
+}
