@@ -18,6 +18,13 @@ it("opens the maker without registration, reports validation, and checks a searc
   await waitFor(() =>
     expect(screen.getByLabelText("Pet name")).not.toBeDisabled(),
   );
+  const photoInput = screen.getByLabelText("Pet photo");
+  fireEvent.change(photoInput, {
+    target: { files: [new File(["example"], "notes.txt", { type: "text/plain" })] },
+  });
+  await waitFor(() =>
+    expect(photoInput).toHaveAccessibleDescription("Choose a JPEG, PNG, or WebP photo."),
+  );
   fireEvent.click(
     screen.getByRole("button", { name: /Preview my finished poster/ }),
   );

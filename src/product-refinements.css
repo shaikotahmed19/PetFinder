@@ -172,3 +172,10 @@
     font-size: 10px;
   }
 }
+
+.upload-zone .selected-pet-photo {
+  width: min(100%, 220px);
+  height: 128px;
+  object-fit: contain;
+  border-radius: 6px;
+}

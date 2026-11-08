@@ -14,7 +14,7 @@ import SharePanel from "./components/SharePanel";
 import CaptionBox from "./components/CaptionBox";
 import ThemeControl from "./components/ThemeControl";
 import LocationPickers from "./components/LocationPickers";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -86,6 +86,15 @@ export default function App({ initialView }: { initialView?: View } = {}) {
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState("");
   const [storageStatus, setStorageStatus] = useState("");
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [photoError, setPhotoError] = useState("");
+  const [preparingPhoto, setPreparingPhoto] = useState(false);
+
+  function requestPhoto() {
+    setPhotoError("Choose a photo to continue.");
+    requestAnimationFrame(() => photoInput.current?.focus());
+  }
+
   const [busy, setBusy] = useState(false);
   const [kitProgress, setKitProgress] = useState("");
   const [generated, setGenerated] = useState(false);
@@ -140,6 +149,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
     return () => clearTimeout(timer);
   }, [state, ready]);
   function navigate(v: View) {
+    setPhotoError("");
     setView(v);
     if (window.location.pathname !== pages[v].path || window.location.search)
       window.history.pushState(null, "", pages[v].path);
@@ -169,7 +179,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
         return;
       }
       if (!state.photo) {
-        setStatus("Please add a pet photo before exporting.");
+        requestPhoto();
         return;
       }
       if (type === "kit") {
@@ -220,7 +230,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
       return;
     }
     if (!state.photo) {
-      setStatus("Please add a pet photo before printing.");
+      requestPhoto();
       return;
     }
     let popup: Window;
@@ -367,6 +377,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
               disabled={!ready || busy}
               onRestore={async (draft) => {
                 await saveDraft(draft);
+                setPhotoError("");
                 setState(draft);
                 form.reset(draft.pet);
                 setGenerated(false);
@@ -381,7 +392,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                 onSubmit={form.handleSubmit(
                   () => {
                     if (!state.photo) {
-                      setStatus("Please add a pet photo.");
+                      requestPhoto();
                       return;
                     }
                     setGenerated(true);
@@ -439,7 +450,11 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                       </div>
                     </div>
                     <label className="upload-zone">
-                      <ImagePlus size={30} />
+                      {state.photo ? (
+                        <img className="selected-pet-photo" src={state.photo} alt="Selected pet photo" />
+                      ) : (
+                        <ImagePlus size={30} aria-hidden="true" />
+                      )}
                       <strong>
                         {state.photo
                           ? "Choose a different photo"
@@ -447,14 +462,27 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                       </strong>
                       <span>JPEG, PNG or WebP · Up to 12 MB</span>
                       <input
+                        ref={photoInput}
                         aria-label="Pet photo"
+                        aria-invalid={!!photoError}
+                        aria-describedby={photoError ? "photo-error" : undefined}
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
                           if (file)
                             void run(async () => {
-                              const photo = await processPhoto(file);
+                              setPreparingPhoto(true);
+                              setPhotoError("");
+                              let photo: string;
+                              try {
+                                photo = await processPhoto(file);
+                              } catch (error) {
+                                setPhotoError(error instanceof Error ? error.message : "Choose another photo and try again.");
+                                return;
+                              } finally {
+                                setPreparingPhoto(false);
+                              }
                               setState((s) => ({
                                 ...s,
                                 photo,
@@ -472,6 +500,10 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                         }}
                       />
                     </label>
+                    <div role="status">
+                      {preparingPhoto && <p>Preparing your photo…</p>}
+                      {photoError && <p id="photo-error" className="field-error">{photoError}</p>}
+                    </div>
                     {state.photo && (
                       <details className="photo-adjustments">
                         <summary>Adjust photo (optional)</summary>
@@ -898,7 +930,7 @@ export default function App({ initialView }: { initialView?: View } = {}) {
                     </p>
                     <label className="field">
                       Your social caption
-                      <CaptionBox value={caption(pet)} />
+                      <CaptionBox value={petSchema.safeParse(pet).success ? caption(pet) : "Complete the required notice details to see your caption here."} />
                     </label>
                     <div className="social-buttons">
                       <button
